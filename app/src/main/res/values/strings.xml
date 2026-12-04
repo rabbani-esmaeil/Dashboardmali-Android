@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">EsiPay</string>
+    <string name="quick_add_short">تراکنش جدید</string>
+    <string name="quick_add_long">ثبت سریع تراکنش</string>
 </resources>
