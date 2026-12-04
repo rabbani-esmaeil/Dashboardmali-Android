@@ -6,123 +6,182 @@
 <title>EsiPay</title>
 <style>
   :root {
-    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-    --border: #e2e8f0; --primary: #2563eb; --success: #16a34a;
-    --danger: #dc2626; --warn: #d97706; --info: #0284c7;
+    --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+    --border: #e5e9f2; --primary: #1d4ed8; --primary-soft: #eff6ff;
+    --success: #10b981; --success-soft: #ecfdf5;
+    --danger: #ef4444; --danger-soft: #fef2f2;
+    --warn: #f59e0b; --info: #0ea5e9;
+    --grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0d9488 100%);
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
   }
   [data-theme="dark"] {
-    --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
-    --border: #334155; --primary: #3b82f6;
+    --bg: #0b1120; --card: #162032; --text: #f1f5f9; --muted: #94a3b8;
+    --border: #24324a; --primary: #3b82f6; --primary-soft: rgba(59,130,246,0.15);
+    --success-soft: rgba(16,185,129,0.15); --danger-soft: rgba(239,68,68,0.15);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
-  * { box-sizing: border-box; font-family: Tahoma, system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; font-size: 13.5px; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; font-size: 13.5px; }
+
   header {
-    background: var(--primary); color: #fff; padding: 11px 13px;
-    display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    background: var(--grad); color: #fff; padding: 14px 16px 26px;
+    border-radius: 0 0 24px 24px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
   }
-  header h1 { margin: 0; font-size: 16px; }
-  .hdr-btns { display: flex; gap: 5px; }
+  .hdr-top { display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; }
+  .hdr-btns { display: flex; gap: 6px; }
+
   .btn {
-    border: none; border-radius: 8px; padding: 7px 10px; cursor: pointer;
-    font-size: 12.5px; font-weight: bold; display: inline-flex; align-items: center; gap: 4px;
+    border: none; border-radius: 10px; padding: 8px 12px; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.1s, opacity 0.15s;
   }
-  .btn-sm { padding: 4px 8px; font-size: 11.5px; }
-  .btn-light { background: rgba(255,255,255,0.2); color: #fff; }
-  .btn-primary { background: var(--primary); color: #fff; }
+  .btn:active { transform: scale(0.96); }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+  .btn-glass { background: rgba(255,255,255,0.16); color: #fff; backdrop-filter: blur(6px); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(29,78,216,0.25); }
   .btn-success { background: var(--success); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
-  .btn-warn { background: var(--warn); color: #fff; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  main { padding: 10px; max-width: 900px; margin: auto; }
+  .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+  .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  main { padding: 0 12px 12px; max-width: 900px; margin: -16px auto 0; position: relative; z-index: 10; }
   .section { display: none; }
-  .section.active { display: block; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 11px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 13px; margin-bottom: 11px; box-shadow: var(--shadow);
   }
+  .kpi-card { padding: 12px 14px; position: relative; overflow: hidden; }
+  .kpi-card::after {
+    content: ''; position: absolute; right: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px 0 0 4px;
+  }
+  .kpi-inc::after { background: var(--success); }
+  .kpi-exp::after { background: var(--danger); }
   .kpi-title { font-size: 11.5px; color: var(--muted); }
-  .kpi-val { font-size: 15px; font-weight: bold; margin-top: 3px; }
+  .kpi-val { font-size: 15.5px; font-weight: 800; margin-top: 5px; white-space: nowrap; }
+
   .text-success { color: var(--success); }
   .text-danger { color: var(--danger); }
   .text-primary { color: var(--primary); }
+  .text-warn { color: var(--warn); }
   .text-muted { color: var(--muted); font-size: 11.5px; }
   .row-between { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .badge { padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: bold; color: #fff; }
-  .tag-chip { background: rgba(37,99,235,0.12); color: var(--primary); padding: 1px 6px; border-radius: 10px; font-size: 10.5px; margin-left: 3px; }
-  .bg-success { background: var(--success); }
-  .bg-danger { background: var(--danger); }
-  .bg-info { background: var(--info); }
-  .bg-warn { background: var(--warn); }
+
+  .badge { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
+  .bg-success { background: var(--success-soft); color: var(--success); }
+  .bg-danger { background: var(--danger-soft); color: var(--danger); }
+  .bg-info { background: var(--primary-soft); color: var(--primary); }
+  .tag-chip { background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 600; }
+
   input, select, textarea {
-    width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); margin-top: 3px; margin-bottom: 9px; font-size: 13px;
+    width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); margin-top: 4px; margin-bottom: 10px; font-size: 13px; outline: none;
   }
-  label { font-size: 12px; font-weight: bold; display: block; }
-  .filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
-  .filters > * { flex: 1; min-width: 100px; margin: 0; }
-  .chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+  label { font-size: 12px; font-weight: 700; display: block; color: var(--text); }
+
+  .action-bar { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
+  .action-bar .btn { white-space: nowrap; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
   .chip {
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    padding: 4px 10px; border-radius: 16px; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
-  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(29,78,216,0.25); }
+
+  .filter-drawer { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+  .filter-drawer.open { display: block; }
+  .filters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 7px; }
+  .filters > * { margin: 0; }
+
+  .tx-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 0; border-bottom: 1px solid var(--border);
+  }
+  .tx-card:last-child { border-bottom: none; padding-bottom: 2px; }
+  .tx-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+  .tx-avatar {
+    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .tx-note { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .tx-right { text-align: left; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .tx-amt { font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+
+  .bank-card {
+    background: var(--grad); color: #fff; border-radius: 18px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 8px 20px rgba(15,23,42,0.16); position: relative;
+  }
+  .bank-card .kpi-val { color: #fff; font-size: 19px; margin: 10px 0 6px; }
+  .bank-card .text-muted { color: rgba(255,255,255,0.78); }
+
   .list-item {
-    border-bottom: 1px solid var(--border); padding: 9px 0;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    border-bottom: 1px solid var(--border); padding: 10px 0;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .list-item:last-child { border-bottom: none; }
-  .sub-tabs { display: flex; gap: 5px; margin-bottom: 10px; overflow-x: auto; }
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
   .sub-tabs button { flex: 1; white-space: nowrap; }
   .sub-pane { display: none; }
   .sub-pane.active { display: block; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
   .cal-cell {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-    padding: 5px 2px; min-height: 54px; font-size: 11px; display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 5px 2px; min-height: 54px; font-size: 10.5px; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .cal-cell .dnum { font-weight: bold; font-size: 12px; }
-  .bar-row { margin-bottom: 8px; }
-  .bar-track { background: var(--bg); height: 10px; border-radius: 6px; overflow: hidden; margin-top: 3px; }
+  .cal-cell .dnum { font-weight: 700; font-size: 12px; }
+  .bar-row { margin-bottom: 10px; }
+  .bar-track { background: var(--bg); height: 9px; border-radius: 6px; overflow: hidden; margin-top: 4px; }
   .bar-fill { height: 100%; border-radius: 6px; }
-  .pending-box { background: rgba(217,119,6,0.12); border: 1px solid var(--warn); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .pending-box { background: rgba(245,158,11,0.12); border: 1px solid var(--warn); border-radius: 14px; padding: 11px; margin-bottom: 10px; }
+
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
     border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-    padding: 6px 2px; z-index: 60;
+    padding: 7px 4px 10px; z-index: 60; box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
   }
   nav.bottom-nav button {
-    background: none; border: none; color: var(--muted); font-size: 10.5px;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 3px;
+    background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 10px; border-radius: 12px;
   }
-  nav.bottom-nav button.active { color: var(--primary); font-weight: bold; }
-  nav.bottom-nav button span { font-size: 17px; }
+  nav.bottom-nav button.active { color: var(--primary); background: var(--primary-soft); }
+  nav.bottom-nav button span { font-size: 18px; }
+
   .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-    z-index: 100; align-items: center; justify-content: center; padding: 12px;
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px);
+    z-index: 100; align-items: flex-end; justify-content: center;
   }
   .modal-bg.open { display: flex; }
   .modal-box {
-    background: var(--card); border-radius: 14px; width: 100%; max-width: 460px;
-    max-height: 90vh; overflow-y: auto; padding: 15px;
+    background: var(--card); border-radius: 22px 22px 0 0; width: 100%; max-width: 500px;
+    max-height: 88vh; overflow-y: auto; padding: 18px; box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
   }
   .toast {
-    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
-    background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 20px;
-    font-size: 12px; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 24px;
+    font-size: 12px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
   }
-  img.receipt-thumb { max-width: 100%; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
+  img.receipt-thumb { max-width: 100%; border-radius: 10px; margin-top: 6px; border: 1px solid var(--border); }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>💰 EsiPay</h1>
-  <div class="hdr-btns">
-    <button class="btn btn-sm btn-light" onclick="togglePrivacy()" id="privBtn" title="حالت محرمانه">👁️</button>
-    <button class="btn btn-sm btn-light" onclick="toggleUnit()" id="unitBtn">تومان</button>
-    <button class="btn btn-sm btn-light" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  <div class="hdr-top">
+    <h1>💎 EsiPay</h1>
+    <div class="hdr-btns">
+      <button class="btn btn-sm btn-glass" onclick="togglePrivacy()" id="privBtn" title="حالت محرمانه">👁️</button>
+      <button class="btn btn-sm btn-glass" onclick="toggleUnit()" id="unitBtn">تومان</button>
+      <button class="btn btn-sm btn-glass" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
   </div>
 </header>
 
@@ -132,58 +191,68 @@
     <div id="pendingSmsWrap"></div>
 
     <div class="kpi-grid">
-      <div class="card"><div class="kpi-title">درآمد (فیلترشده)</div><div class="kpi-val text-success" id="kpiInc">0</div></div>
-      <div class="card"><div class="kpi-title">هزینه + کارمزد</div><div class="kpi-val text-danger" id="kpiExp">0</div></div>
+      <div class="card kpi-card kpi-inc">
+        <div class="kpi-title">درآمد دوره</div>
+        <div class="kpi-val text-success" id="kpiInc">0</div>
+      </div>
+      <div class="card kpi-card kpi-exp">
+        <div class="kpi-title">هزینه + کارمزد</div>
+        <div class="kpi-val text-danger" id="kpiExp">0</div>
+      </div>
     </div>
 
-    <div class="row-between" style="margin-bottom:8px;">
-      <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="openTxModal()">➕ تراکنش جدید</button>
-        <button class="btn btn-outline btn-sm" onclick="openCatModal()">🏷️ دسته‌ها</button>
-        <button class="btn btn-outline btn-sm" onclick="openRulesModal()">🤖 قوانین پیامک</button>
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="checkOfflineSms(true)">📩 پیامک</button>
+    <div class="action-bar">
+      <button class="btn btn-primary" onclick="openTxModal()">➕ تراکنش جدید</button>
+      <button class="btn btn-outline" onclick="toggleFilters()">🔍 فیلتر</button>
+      <button class="btn btn-outline" onclick="openCatModal()">🏷️ دسته‌ها</button>
+      <button class="btn btn-outline" onclick="openRulesModal()">🤖 قوانین</button>
+      <button class="btn btn-outline" onclick="checkOfflineSms(true)">📩 پیامک</button>
     </div>
 
     <div class="chips" id="quickDateChips">
-      <button class="chip active" onclick="setQuickRange('all', this)">همه</button>
+      <button class="chip active" onclick="setQuickRange('all', this)">همه زمان‌ها</button>
       <button class="chip" onclick="setQuickRange('today', this)">امروز</button>
       <button class="chip" onclick="setQuickRange('week', this)">این هفته</button>
       <button class="chip" onclick="setQuickRange('month', this)">این ماه</button>
       <button class="chip" onclick="setQuickRange('prevMonth', this)">ماه قبل</button>
     </div>
 
-    <div class="filters">
-      <select id="fTxType" onchange="renderTx()">
-        <option value="all">همه نوع‌ها</option>
-        <option value="expense">هزینه</option>
-        <option value="income">درآمد</option>
-        <option value="transfer">انتقال</option>
-      </select>
-      <select id="fTxAcc" onchange="renderTx()"></select>
-      <select id="fTxSort" onchange="renderTx()">
-        <option value="desc">جدیدترین</option>
-        <option value="asc">قدیمی‌ترین</option>
-        <option value="amt_desc">بیشترین مبلغ</option>
-      </select>
+    <div class="filter-drawer" id="filterDrawer">
+      <div class="filters">
+        <select id="fTxType" onchange="renderTx()">
+          <option value="all">همه نوع‌ها</option>
+          <option value="expense">فقط هزینه‌ها</option>
+          <option value="income">فقط درآمدها</option>
+          <option value="transfer">انتقال‌ها</option>
+        </select>
+        <select id="fTxAcc" onchange="renderTx()"></select>
+      </div>
+      <div class="filters">
+        <input type="text" id="fTxFrom" placeholder="از تاریخ 1405/09/01" oninput="renderTx()">
+        <input type="text" id="fTxTo" placeholder="تا تاریخ 1405/09/30" oninput="renderTx()">
+      </div>
+      <div class="filters">
+        <select id="fTxSort" onchange="renderTx()">
+          <option value="desc">جدیدترین تاریخ</option>
+          <option value="asc">قدیمی‌ترین تاریخ</option>
+          <option value="amt_desc">بیشترین مبلغ</option>
+        </select>
+        <input type="text" id="fTxQ" placeholder="جستجو یا #تگ..." oninput="renderTx()">
+      </div>
     </div>
-    <div class="filters">
-      <input type="text" id="fTxFrom" placeholder="از تاریخ 1405/09/01" oninput="renderTx()">
-      <input type="text" id="fTxTo" placeholder="تا تاریخ 1405/09/30" oninput="renderTx()">
-      <input type="text" id="fTxQ" placeholder="جستجو یا #تگ..." oninput="renderTx()">
-    </div>
-    <div class="card" id="txList"></div>
+
+    <div class="card" id="txList" style="padding: 4px 13px;"></div>
   </section>
 
   <!-- ۲. تحلیل و تقویم مالی -->
   <section id="sec-stats" class="section">
     <div class="kpi-grid">
-      <div class="card"><div class="kpi-title">میانگین خرج روزانه (این ماه)</div><div class="kpi-val text-danger" id="stDailyAvg">0</div></div>
-      <div class="card"><div class="kpi-title">جمع کل کارمزد بانکی</div><div class="kpi-val text-warn" id="stTotalFee">0</div></div>
+      <div class="card kpi-card kpi-exp"><div class="kpi-title">میانگین خرج روزانه</div><div class="kpi-val text-danger" id="stDailyAvg">0</div></div>
+      <div class="card kpi-card"><div class="kpi-title">جمع کل کارمزد بانکی</div><div class="kpi-val text-warn" id="stTotalFee">0</div></div>
     </div>
 
     <div class="card">
-      <div class="row-between" style="margin-bottom:8px;">
+      <div class="row-between" style="margin-bottom:10px;">
         <strong>📊 سهم دسته‌بندی‌های هزینه</strong>
         <span class="text-muted" id="stPieTotal"></span>
       </div>
@@ -192,7 +261,7 @@
 
     <div class="card">
       <strong>📅 تقویم مالی ماه جاری (<span id="calMonthLabel"></span>)</strong>
-      <div class="cal-grid" style="margin-top:8px;" id="calGrid"></div>
+      <div class="cal-grid" style="margin-top:10px;" id="calGrid"></div>
     </div>
 
     <div class="card">
@@ -204,19 +273,19 @@
   <!-- ۳. حساب‌ها -->
   <section id="sec-acc" class="section">
     <div class="card row-between">
-      <div><div class="kpi-title">کل نقدینگی حساب‌ها</div><div class="kpi-val text-primary" id="kpiTotalBal">0</div></div>
+      <div><div class="kpi-title">کل نقدینگی حساب‌ها</div><div class="kpi-val text-primary" id="kpiTotalBal" style="font-size:18px;">0</div></div>
       <button class="btn btn-primary" onclick="openAccModal()">➕ حساب جدید</button>
     </div>
     <div id="accList"></div>
   </section>
 
-  <!-- ۴. ابزارها (اقساط، چک، اشخاص، تکرارشونده، همخرج) -->
+  <!-- ۴. ابزارها -->
   <section id="sec-tools" class="section">
     <div class="sub-tabs">
       <button class="btn btn-sm btn-primary" onclick="goSub('loans', this)">📅 اقساط</button>
       <button class="btn btn-sm btn-outline" onclick="goSub('checks', this)">🧾 چک‌ها</button>
       <button class="btn btn-sm btn-outline" onclick="goSub('people', this)">👥 اشخاص</button>
-      <button class="btn btn-sm btn-outline" onclick="goSub('recur', this)">🔁 ثابت ماهانه</button>
+      <button class="btn btn-sm btn-outline" onclick="goSub('recur', this)">🔁 ثابت</button>
       <button class="btn btn-sm btn-outline" onclick="goSub('split', this)">🍕 همخرج</button>
     </div>
 
@@ -246,7 +315,7 @@
 
     <div id="pane-recur" class="sub-pane">
       <div class="row-between" style="margin-bottom:8px;">
-        <strong>🔁 مخارج تکرارشونده ماهانه</strong>
+        <strong>🔁 مخارج ثابت ماهانه</strong>
         <button class="btn btn-sm btn-primary" onclick="openModal('recurModal')">➕ مورد ثابت</button>
       </div>
       <div class="card" id="recurList"></div>
@@ -255,10 +324,10 @@
     <div id="pane-split" class="sub-pane">
       <div class="card">
         <div class="row-between" style="margin-bottom:8px;">
-          <strong>🍕 همخرج (محاسبه دنگ گروهی)</strong>
-          <button class="btn btn-sm btn-danger" onclick="clearSplit()">پاک کردن گروه</button>
+          <strong>🍕 همخرج (دنگ گروهی)</strong>
+          <button class="btn btn-sm btn-danger" onclick="clearSplit()">پاک کردن</button>
         </div>
-        <div style="display:flex; gap:5px;">
+        <div style="display:flex; gap:6px;">
           <input type="text" id="spWho" placeholder="نام پرداخت‌کننده" style="margin:0;">
           <input type="number" id="spAmt" placeholder="مبلغ (ریال)" style="margin:0;">
           <button class="btn btn-primary" onclick="addSplit()">➕</button>
@@ -274,19 +343,19 @@
     <div class="card">
       <h3 style="margin-top:0;">🔒 امنیت و یادآوری</h3>
       <div class="row-between" style="margin-bottom:10px;">
-        <span>قفل اثرانگشت / رمز گوشی هنگام ورود</span>
+        <span>قفل اثرانگشت / رمز گوشی</span>
         <button class="btn btn-sm btn-outline" id="bioBtn" onclick="toggleBioLock()">خاموش</button>
       </div>
       <div class="row-between">
-        <span>بررسی و ارسال نوتیفیکیشن سررسیدها</span>
+        <span>بررسی نوتیفیکیشن سررسیدها</span>
         <button class="btn btn-sm btn-outline" onclick="checkDueNotifications(true)">🔔 تست یادآور</button>
       </div>
     </div>
 
     <div class="card">
       <h3 style="margin-top:0;">💾 پشتیبان‌گیری (Backup)</h3>
-      <button class="btn btn-success" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="exportBackupJSON()">⬇️ ذخیره فایل بکاپ JSON در Downloads</button>
-      <button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="exportTxCSV()">📊 خروجی اکسل (CSV) تراکنش‌ها</button>
+      <button class="btn btn-success" style="width:100%; margin-bottom:8px;" onclick="exportBackupJSON()">⬇️ ذخیره فایل بکاپ JSON در Downloads</button>
+      <button class="btn btn-outline" style="width:100%;" onclick="exportTxCSV()">📊 خروجی اکسل (CSV) تراکنش‌ها</button>
     </div>
 
     <div class="card">
@@ -311,45 +380,39 @@
 <!-- مودال تراکنش -->
 <div class="modal-bg" id="txModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;">
+    <div class="row-between" style="margin-bottom:10px;">
       <strong id="txModalTitle">➕ ثبت تراکنش</strong>
       <button class="btn btn-sm btn-outline" onclick="closeModal('txModal')">✖</button>
     </div>
     <input type="hidden" id="txId">
     <label>📩 چسباندن پیامک بانکی (تحلیل خودکار):</label>
     <textarea id="txSmsBox" rows="2" placeholder="متن پیامک بانک..." oninput="parseSmsToForm(this.value)"></textarea>
-
     <label>نوع تراکنش:</label>
     <select id="txType" onchange="onTxTypeChange()">
       <option value="expense">هزینه / برداشت</option>
       <option value="income">درآمد / واریز</option>
       <option value="transfer">انتقال بین حساب‌های خودم</option>
     </select>
-
     <label>دسته‌بندی:</label><select id="txCat"></select>
     <label>مبلغ (ریال):</label><input type="number" id="txAmt">
     <div id="txFeeWrap"><label>کارمزد بانکی (ریال):</label><input type="number" id="txFee" value="0" min="0"></div>
     <label>حساب مبدأ:</label><select id="txFrom"></select>
     <div id="txToWrap" style="display:none;"><label>حساب مقصد:</label><select id="txTo"></select></div>
-    <label>تاریخ:</label><input type="text" id="txDate">
-    <label>تگ‌ها (با فاصله جدا کنید، مثلاً: #سفر #ماشین):</label><input type="text" id="txTags" placeholder="#سفر #ماشین">
+    <label>تاریخ (مثلاً 1405/09/14):</label><input type="text" id="txDate">
+    <label>تگ‌ها (مثلاً #سفر #ماشین):</label><input type="text" id="txTags">
     <label>توضیحات:</label><input type="text" id="txNote">
-    <label>📷 پیوست عکس رسید/فاکتور (اختیاری):</label>
+    <label>📷 پیوست عکس رسید (اختیاری):</label>
     <input type="file" id="txReceiptFile" accept="image/*" onchange="handleReceiptUpload(this)">
     <div id="txReceiptPreview"></div>
-
-    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;" onclick="saveTx()">ذخیره تراکنش</button>
+    <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="saveTx()">ذخیره تراکنش</button>
   </div>
 </div>
 
 <!-- مودال دسته‌بندی‌ها -->
 <div class="modal-bg" id="catModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;">
-      <strong>🏷️ مدیریت دسته‌بندی‌های هزینه</strong>
-      <button class="btn btn-sm btn-outline" onclick="closeModal('catModal')">✖</button>
-    </div>
-    <div style="display:flex; gap:5px; margin-bottom:8px;">
+    <div class="row-between" style="margin-bottom:10px;"><strong>🏷️ مدیریت دسته‌بندی‌ها</strong><button class="btn btn-sm btn-outline" onclick="closeModal('catModal')">✖</button></div>
+    <div style="display:flex; gap:6px; margin-bottom:10px;">
       <input type="text" id="newCatInput" placeholder="نام دسته جدید..." style="margin:0;">
       <button class="btn btn-primary" onclick="addCat()">افزودن</button>
     </div>
@@ -360,14 +423,10 @@
 <!-- مودال قوانین پیامک -->
 <div class="modal-bg" id="rulesModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;">
-      <strong>🤖 قوانین دسته‌بندی خودکار پیامک</strong>
-      <button class="btn btn-sm btn-outline" onclick="closeModal('rulesModal')">✖</button>
-    </div>
-    <p class="text-muted">اگر متن پیامک شامل این کلمه باشد، خودکار در دسته انتخابی قرار می‌گیرد:</p>
-    <input type="text" id="ruleKey" placeholder="کلمه کلیدی (مثلاً: اسنپ، افق، همراه اول)">
+    <div class="row-between" style="margin-bottom:10px;"><strong>🤖 قوانین دسته‌بندی خودکار پیامک</strong><button class="btn btn-sm btn-outline" onclick="closeModal('rulesModal')">✖</button></div>
+    <input type="text" id="ruleKey" placeholder="کلمه کلیدی (مثلاً: اسنپ، افق)">
     <select id="ruleCat"></select>
-    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="addRule()">➕ افزودن قانون</button>
+    <button class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="addRule()">➕ افزودن قانون</button>
     <div id="rulesList"></div>
   </div>
 </div>
@@ -375,10 +434,7 @@
 <!-- مودال حساب -->
 <div class="modal-bg" id="accModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;">
-      <strong id="accModalTitle">➕ حساب جدید</strong>
-      <button class="btn btn-sm btn-outline" onclick="closeModal('accModal')">✖</button>
-    </div>
+    <div class="row-between" style="margin-bottom:10px;"><strong id="accModalTitle">➕ حساب جدید</strong><button class="btn btn-sm btn-outline" onclick="closeModal('accModal')">✖</button></div>
     <input type="hidden" id="accId">
     <label>نام حساب / بانک:</label><input type="text" id="accName">
     <label>موجودی اولیه (ریال):</label><input type="number" id="accInit" value="0">
@@ -386,63 +442,60 @@
     <label>شماره شبا:</label><input type="text" id="accSheba" dir="ltr">
     <label>شماره حساب:</label><input type="text" id="accNum" dir="ltr">
     <label>صاحب حساب:</label><input type="text" id="accOwner">
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveAcc()">ذخیره حساب</button>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveAcc()">ذخیره حساب</button>
   </div>
 </div>
 
 <!-- مودال قسط -->
 <div class="modal-bg" id="loanModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;"><strong>➕ ثبت وام / قسط</strong><button class="btn btn-sm btn-outline" onclick="closeModal('loanModal')">✖</button></div>
+    <div class="row-between" style="margin-bottom:10px;"><strong>➕ ثبت وام / قسط</strong><button class="btn btn-sm btn-outline" onclick="closeModal('loanModal')">✖</button></div>
     <label>عنوان وام:</label><input type="text" id="loanName">
     <label>مبلغ هر قسط (ریال):</label><input type="number" id="loanAmt">
     <label>تعداد کل اقساط:</label><input type="number" id="loanTotal" value="12">
     <label>تعداد پرداخت‌شده:</label><input type="number" id="loanPaid" value="0">
     <label>روز سررسید در ماه:</label><input type="number" id="loanDay" value="1" min="1" max="31">
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveLoan()">ذخیره</button>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveLoan()">ذخیره</button>
   </div>
 </div>
 
 <!-- مودال چک -->
 <div class="modal-bg" id="checkModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;"><strong>➕ ثبت چک</strong><button class="btn btn-sm btn-outline" onclick="closeModal('checkModal')">✖</button></div>
+    <div class="row-between" style="margin-bottom:10px;"><strong>➕ ثبت چک</strong><button class="btn btn-sm btn-outline" onclick="closeModal('checkModal')">✖</button></div>
     <label>نوع چک:</label><select id="chkType"><option value="pay">پرداختی</option><option value="rec">دریافتی</option></select>
     <label>در وجه / از طرف:</label><input type="text" id="chkParty">
     <label>مبلغ (ریال):</label><input type="number" id="chkAmt">
     <label>تاریخ سررسید (1405/10/01):</label><input type="text" id="chkDate">
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveCheck()">ذخیره</button>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveCheck()">ذخیره</button>
   </div>
 </div>
 
 <!-- مودال اشخاص -->
 <div class="modal-bg" id="personModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;"><strong>➕ حساب شخص</strong><button class="btn btn-sm btn-outline" onclick="closeModal('personModal')">✖</button></div>
+    <div class="row-between" style="margin-bottom:10px;"><strong>➕ حساب شخص</strong><button class="btn btn-sm btn-outline" onclick="closeModal('personModal')">✖</button></div>
     <label>نام شخص:</label><input type="text" id="perName">
     <label>وضعیت:</label><select id="perType"><option value="credit">طلبکارم</option><option value="debt">بدهکارم</option></select>
     <label>مبلغ (ریال):</label><input type="number" id="perAmt">
     <label>توضیحات:</label><input type="text" id="perNote">
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="savePerson()">ذخیره</button>
+    <button class="btn btn-primary" style="width:100%;" onclick="savePerson()">ذخیره</button>
   </div>
 </div>
 
 <!-- مودال تکرارشونده -->
 <div class="modal-bg" id="recurModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:8px;"><strong>➕ خرج ثابت ماهانه</strong><button class="btn btn-sm btn-outline" onclick="closeModal('recurModal')">✖</button></div>
-    <label>عنوان (مثلاً اجاره، اینترنت):</label><input type="text" id="recTitle">
+    <div class="row-between" style="margin-bottom:10px;"><strong>➕ خرج ثابت ماهانه</strong><button class="btn btn-sm btn-outline" onclick="closeModal('recurModal')">✖</button></div>
+    <label>عنوان:</label><input type="text" id="recTitle">
     <label>مبلغ (ریال):</label><input type="number" id="recAmt">
     <label>روز پرداخت در ماه:</label><input type="number" id="recDay" value="1" min="1" max="31">
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveRecur()">ذخیره</button>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveRecur()">ذخیره</button>
   </div>
 </div>
 
-<!-- مودال نمایش رسید -->
 <div class="modal-bg" id="imgModal" onclick="closeModal('imgModal')">
-  <div class="modal-box" style="text-align:center;">
-    <img id="imgModalSrc" style="max-width:100%; border-radius:8px;">
-  </div>
+  <div class="modal-box" style="text-align:center;"><img id="imgModalSrc" style="max-width:100%; border-radius:12px;"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -452,17 +505,54 @@ const DB_KEY = 'hesabbaz_offline_db_v1';
 const DEFAULT_EXP_CATS = ['خوراک و سوپرمارکت','مسکن و اجاره','خودرو و رفت‌وآمد','قبوض و اینترنت','خرید و پوشاک','درمان','تفریح','اقساط و وام','انتقال به دیگران','سایر هزینه‌ها'];
 const INC_CATS = ['حقوق','پروژه و فریلنس','سود و سرمایه‌گذاری','سایر درآمدها'];
 const DEFAULT_RULES = [
-  { key: 'اسنپ', cat: 'خودرو و رفت‌وآمد' },
-  { key: 'تپسی', cat: 'خودرو و رفت‌وآمد' },
-  { key: 'افق', cat: 'خوراک و سوپرمارکت' },
-  { key: 'همراه اول', cat: 'قبوض و اینترنت' }
+  { key: 'اسنپ', cat: 'خودرو و رفت‌وآمد' }, { key: 'تپسی', cat: 'خودرو و رفت‌وآمد' },
+  { key: 'افق', cat: 'خوراک و سوپرمارکت' }, { key: 'همراه اول', cat: 'قبوض و اینترنت' }
 ];
-const CHART_COLORS = ['#2563eb','#dc2626','#16a34a','#d97706','#9333ea','#0284c7','#db2777','#475569'];
+const CHART_COLORS = ['#2563eb','#ef4444','#10b981','#f59e0b','#8b5cf6','#0ea5e9','#ec4899','#64748b'];
+const FA_MONTHS = ['','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const EN_MONTHS = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' };
 
 let db = loadDB();
 let unit = localStorage.getItem('hb_unit') || 'toman';
 let privacyMode = localStorage.getItem('hb_priv') === '1';
 let tempReceiptData = '';
+
+function toFaDigits(str) { return String(str || '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+function normDate(str) {
+  const clean = String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  // اصلاح فرمت عجیب گوگل شیت مثل Thu Sep 12 1405 ...
+  const gmt = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(14\d{2})\b/i);
+  if (gmt) {
+    const mm = EN_MONTHS[gmt[1].charAt(0).toUpperCase() + gmt[1].slice(1,3).toLowerCase()] || '01';
+    return `${gmt[3]}/${mm}/${gmt[2].padStart(2,'0')}`;
+  }
+  const m = clean.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  return m ? `${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}` : clean;
+}
+
+function fmtDateFa(str) {
+  const d = normDate(str);
+  const m = d.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
+  if (!m) return toFaDigits(d);
+  const mon = FA_MONTHS[parseInt(m[2], 10)] || m[2];
+  return `${toFaDigits(parseInt(m[3], 10))} ${mon} ${toFaDigits(m[1])}`;
+}
+
+function getCatIcon(cat, type) {
+  if (type === 'income') return { icon: '💰', bg: 'var(--success-soft)' };
+  if (type === 'transfer') return { icon: '🔄', bg: 'var(--primary-soft)' };
+  const c = String(cat || '');
+  if (c.includes('خوراک') || c.includes('سوپر')) return { icon: '🛒', bg: '#fff7ed' };
+  if (c.includes('مسکن') || c.includes('اجاره')) return { icon: '🏠', bg: '#fef2f2' };
+  if (c.includes('خودرو') || c.includes('ایاب') || c.includes('رفت')) return { icon: '🚗', bg: '#eff6ff' };
+  if (c.includes('قبوض') || c.includes('اینترنت')) return { icon: '📱', bg: '#f0fdf4' };
+  if (c.includes('پوشاک') || c.includes('خرید')) return { icon: '🛍️', bg: '#fdf4ff' };
+  if (c.includes('درمان')) return { icon: '🏥', bg: '#fef2f2' };
+  if (c.includes('قسط') || c.includes('وام')) return { icon: '📅', bg: '#fffbeb' };
+  if (c.includes('تفریح')) return { icon: '☕', bg: '#f5f3ff' };
+  return { icon: '💸', bg: 'var(--danger-soft)' };
+}
 
 function loadDB() {
   try {
@@ -481,7 +571,7 @@ function loadDB() {
 }
 
 function saveDB() {
-  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { toast('حافظه پر است! عکس رسیدها را کمتر کنید.'); }
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { toast('حافظه پر است!'); }
   renderAll();
 }
 
@@ -496,44 +586,30 @@ function fmtMoney(rial) {
   if (privacyMode) return '••••••';
   const n = Number(rial) || 0;
   const val = unit === 'toman' ? Math.round(n / 10) : n;
-  return val.toLocaleString('fa-IR') + (unit === 'toman' ? ' تومان' : ' ریال');
-}
-
-function normDate(str) {
-  const clean = String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-  const m = clean.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
-  return m ? m[1] + '/' + m[2].padStart(2, '0') + '/' + m[3].padStart(2, '0') : clean;
+  return toFaDigits(val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + (unit === 'toman' ? ' تومان' : ' ریال');
 }
 
 function getPersianDate(offsetDays = 0) {
   const d = new Date(Date.now() + offsetDays * 86400000);
-  try {
-    return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(d));
-  } catch (e) { return '1405/09/14'; }
+  try { return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(d)); }
+  catch (e) { return '1405/09/14'; }
 }
 function todayStr() { return getPersianDate(0); }
 
+function toggleFilters() { document.getElementById('filterDrawer').classList.toggle('open'); }
 function togglePrivacy() {
-  privacyMode = !privacyMode;
-  localStorage.setItem('hb_priv', privacyMode ? '1' : '0');
-  document.getElementById('privBtn').innerText = privacyMode ? '🙈' : '👁️';
-  renderAll();
+  privacyMode = !privacyMode; localStorage.setItem('hb_priv', privacyMode ? '1' : '0');
+  document.getElementById('privBtn').innerText = privacyMode ? '🙈' : '👁️'; renderAll();
 }
-
 function toggleUnit() {
-  unit = unit === 'toman' ? 'rial' : 'toman';
-  localStorage.setItem('hb_unit', unit);
-  document.getElementById('unitBtn').innerText = unit === 'toman' ? 'تومان' : 'ریال';
-  renderAll();
+  unit = unit === 'toman' ? 'rial' : 'toman'; localStorage.setItem('hb_unit', unit);
+  document.getElementById('unitBtn').innerText = unit === 'toman' ? 'تومان' : 'ریال'; renderAll();
 }
-
 function toggleTheme() {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('hb_theme', next);
+  document.documentElement.setAttribute('data-theme', next); localStorage.setItem('hb_theme', next);
   document.getElementById('themeBtn').innerText = next === 'dark' ? '☀️' : '🌙';
 }
-
 function goTab(name, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('sec-' + name).classList.add('active');
@@ -541,23 +617,19 @@ function goTab(name, btn) {
   if (btn) btn.classList.add('active');
   renderAll();
 }
-
 function goSub(name, btn) {
   document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
   document.getElementById('pane-' + name).classList.add('active');
   document.querySelectorAll('.sub-tabs button').forEach(b => { b.className = 'btn btn-sm btn-outline'; });
   if (btn) btn.className = 'btn btn-sm btn-primary';
 }
-
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-// ========== فیلتر سریع تاریخ ==========
 function setQuickRange(mode, btn) {
   document.querySelectorAll('#quickDateChips .chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const t = todayStr();
-  const [y, m] = t.split('/');
+  const t = todayStr(), [y, m] = t.split('/');
   let from = '', to = '';
   if (mode === 'today') { from = t; to = t; }
   else if (mode === 'week') { from = getPersianDate(-6); to = t; }
@@ -568,19 +640,17 @@ function setQuickRange(mode, btn) {
     const pms = String(pm).padStart(2, '0');
     from = `${py}/${pms}/01`; to = `${py}/${pms}/31`;
   }
-  document.getElementById('fTxFrom').value = from;
-  document.getElementById('fTxTo').value = to;
+  document.getElementById('fTxFrom').value = from; document.getElementById('fTxTo').value = to;
   renderTx();
 }
 
-// ========== دسته‌بندی‌ها و قوانین پیامک ==========
+// دسته‌ها و قوانین
 function openCatModal() { renderCatList(); openModal('catModal'); }
 function renderCatList() {
   document.getElementById('catList').innerHTML = db.expCats.map((c, i) => `
     <div class="list-item"><strong>${c}</strong>
-      <div><button class="btn btn-sm btn-outline" onclick="editCat(${i})">✏️</button>
-      <button class="btn btn-sm btn-outline" onclick="delCat(${i})">🗑️</button></div>
-    </div>`).join('');
+      <div style="display:flex;gap:5px;"><button class="btn btn-icon" onclick="editCat(${i})">✏️</button>
+      <button class="btn btn-icon" onclick="delCat(${i})">🗑️</button></div></div>`).join('');
 }
 function addCat() {
   const v = document.getElementById('newCatInput').value.trim();
@@ -588,16 +658,12 @@ function addCat() {
   db.expCats.push(v); document.getElementById('newCatInput').value = ''; saveDB(); renderCatList();
 }
 function editCat(i) {
-  const old = db.expCats[i], n = prompt('نام جدید:', old);
-  if (!n || !n.trim()) return;
+  const old = db.expCats[i], n = prompt('نام جدید:', old); if (!n || !n.trim()) return;
   db.expCats[i] = n.trim();
   db.transactions.forEach(t => { if (t.type === 'expense' && t.category === old) t.category = n.trim(); });
   saveDB(); renderCatList();
 }
-function delCat(i) {
-  if (db.expCats.length <= 1 || !confirm('حذف شود؟')) return;
-  db.expCats.splice(i, 1); saveDB(); renderCatList();
-}
+function delCat(i) { if (db.expCats.length <= 1 || !confirm('حذف شود؟')) return; db.expCats.splice(i, 1); saveDB(); renderCatList(); }
 
 function openRulesModal() {
   document.getElementById('ruleCat').innerHTML = db.expCats.map(c => `<option>${c}</option>`).join('');
@@ -606,17 +672,16 @@ function openRulesModal() {
 function renderRulesList() {
   document.getElementById('rulesList').innerHTML = db.smsRules.map((r, i) => `
     <div class="list-item"><span>«${r.key}» ⬅ <strong>${r.cat}</strong></span>
-    <button class="btn btn-sm btn-outline" onclick="delRule(${i})">🗑️</button></div>`).join('');
+    <button class="btn btn-icon" onclick="delRule(${i})">🗑️</button></div>`).join('');
 }
 function addRule() {
   const k = document.getElementById('ruleKey').value.trim(), c = document.getElementById('ruleCat').value;
-  if (!k) return;
-  db.smsRules.push({ key: k, cat: c }); document.getElementById('ruleKey').value = '';
+  if (!k) return; db.smsRules.push({ key: k, cat: c }); document.getElementById('ruleKey').value = '';
   saveDB(); renderRulesList(); toast('قانون اضافه شد');
 }
 function delRule(i) { db.smsRules.splice(i, 1); saveDB(); renderRulesList(); }
 
-// ========== حساب‌ها ==========
+// حساب‌ها
 function calcBalance(acc) {
   let bal = Number(acc.init) || 0;
   db.transactions.forEach(t => {
@@ -633,14 +698,10 @@ function calcBalance(acc) {
 function getAccName(id) { const a = db.accounts.find(x => x.id === id); return a ? a.name : '—'; }
 function openAccModal(id) {
   const a = id ? db.accounts.find(x => x.id === id) : {};
-  document.getElementById('accId').value = a.id || '';
-  document.getElementById('accName').value = a.name || '';
-  document.getElementById('accInit').value = a.init || 0;
-  document.getElementById('accCard').value = a.card || '';
-  document.getElementById('accSheba').value = a.sheba || '';
-  document.getElementById('accNum').value = a.num || '';
-  document.getElementById('accOwner').value = a.owner || '';
-  openModal('accModal');
+  document.getElementById('accId').value = a.id || ''; document.getElementById('accName').value = a.name || '';
+  document.getElementById('accInit').value = a.init || 0; document.getElementById('accCard').value = a.card || '';
+  document.getElementById('accSheba').value = a.sheba || ''; document.getElementById('accNum').value = a.num || '';
+  document.getElementById('accOwner').value = a.owner || ''; openModal('accModal');
 }
 function saveAcc() {
   const name = document.getElementById('accName').value.trim(); if (!name) return;
@@ -656,23 +717,25 @@ function renderAcc() {
   let total = 0;
   document.getElementById('accList').innerHTML = db.accounts.length ? db.accounts.map(a => {
     const bal = calcBalance(a); total += bal;
-    return `<div class="card">
+    return `<div class="bank-card">
       <div class="row-between"><strong>🏦 ${a.name}</strong>
-        <div><button class="btn btn-sm btn-outline" onclick="openAccModal('${a.id}')">✏️</button>
-        <button class="btn btn-sm btn-outline" onclick="delAcc('${a.id}')">🗑️</button></div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-sm btn-glass" onclick="openAccModal('${a.id}')">✏️</button>
+          <button class="btn btn-sm btn-glass" onclick="delAcc('${a.id}')">🗑️</button>
+        </div>
       </div>
-      <div class="kpi-val text-primary" style="margin:5px 0;">${fmtMoney(bal)}</div>
-      <div class="text-muted">${a.card ? 'کارت: ' + a.card : ''} ${a.sheba ? ' | شبا: ' + a.sheba : ''}</div>
-      <div style="margin-top:6px; display:flex; gap:5px;">
-        ${a.card ? `<button class="btn btn-sm btn-outline" onclick="copyText('${a.card}')">📋 کارت</button>` : ''}
-        ${a.sheba ? `<button class="btn btn-sm btn-outline" onclick="copyText('${a.sheba}')">📋 شبا</button>` : ''}
+      <div class="kpi-val">${fmtMoney(bal)}</div>
+      <div class="text-muted" dir="ltr" style="text-align:right; letter-spacing:1px;">${a.card || a.num || ''}</div>
+      <div style="margin-top:10px; display:flex; gap:6px;">
+        ${a.card ? `<button class="btn btn-sm btn-glass" onclick="copyText('${a.card}')">📋 کپی کارت</button>` : ''}
+        ${a.sheba ? `<button class="btn btn-sm btn-glass" onclick="copyText('${a.sheba}')">📋 کپی شبا</button>` : ''}
       </div>
     </div>`;
   }).join('') : '<div class="card text-muted" style="text-align:center;">هنوز حسابی ثبت نشده.</div>';
   document.getElementById('kpiTotalBal').innerText = fmtMoney(total);
 }
 
-// ========== تراکنش‌ها و رسید ==========
+// تراکنش‌ها
 function fillAccSelects() {
   const opts = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   document.getElementById('txFrom').innerHTML = opts || '<option value="">ابتدا حساب بسازید</option>';
@@ -695,8 +758,7 @@ function handleReceiptUpload(input) {
   reader.onload = e => {
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement('canvas'), maxW = 600;
-      const scale = Math.min(1, maxW / img.width);
+      const c = document.createElement('canvas'), scale = Math.min(1, 600 / img.width);
       c.width = img.width * scale; c.height = img.height * scale;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       tempReceiptData = c.toDataURL('image/jpeg', 0.6);
@@ -710,16 +772,13 @@ window.openTxModal = function(id) {
   fillAccSelects();
   const t = id ? db.transactions.find(x => x.id === id) : {};
   document.getElementById('txModalTitle').innerText = id ? '✏️ ویرایش تراکنش' : '➕ ثبت تراکنش';
-  document.getElementById('txId').value = t.id || '';
-  document.getElementById('txSmsBox').value = '';
-  document.getElementById('txType').value = t.type || 'expense';
-  onTxTypeChange();
+  document.getElementById('txId').value = t.id || ''; document.getElementById('txSmsBox').value = '';
+  document.getElementById('txType').value = t.type || 'expense'; onTxTypeChange();
   if (t.category) document.getElementById('txCat').value = t.category;
-  document.getElementById('txAmt').value = t.amount || '';
-  document.getElementById('txFee').value = t.fee || 0;
+  document.getElementById('txAmt').value = t.amount || ''; document.getElementById('txFee').value = t.fee || 0;
   if (t.fromAcc) document.getElementById('txFrom').value = t.fromAcc;
   if (t.toAcc) document.getElementById('txTo').value = t.toAcc;
-  document.getElementById('txDate').value = t.date || todayStr();
+  document.getElementById('txDate').value = t.date ? normDate(t.date) : todayStr();
   document.getElementById('txTags').value = (t.tags || []).join(' ');
   document.getElementById('txNote').value = t.notes || '';
   tempReceiptData = t.receipt || '';
@@ -727,10 +786,8 @@ window.openTxModal = function(id) {
   openModal('txModal');
 };
 function saveTx() {
-  const amt = Number(document.getElementById('txAmt').value) || 0;
-  if (amt <= 0) return toast('مبلغ معتبر وارد کنید');
-  const tp = document.getElementById('txType').value;
-  const id = document.getElementById('txId').value || ('TX' + Date.now());
+  const amt = Number(document.getElementById('txAmt').value) || 0; if (amt <= 0) return toast('مبلغ معتبر وارد کنید');
+  const tp = document.getElementById('txType').value, id = document.getElementById('txId').value || ('TX' + Date.now());
   const rawTags = document.getElementById('txTags').value.trim();
   const tags = rawTags ? rawTags.split(/\s+/).map(x => x.startsWith('#') ? x : '#' + x) : [];
   const obj = {
@@ -751,13 +808,10 @@ function showReceipt(id) {
 }
 
 function renderTx() {
-  fillAccSelects();
-  renderPendingSms();
-  const ft = document.getElementById('fTxType').value;
-  const fa = document.getElementById('fTxAcc').value;
+  fillAccSelects(); renderPendingSms();
+  const ft = document.getElementById('fTxType').value, fa = document.getElementById('fTxAcc').value;
   const fq = document.getElementById('fTxQ').value.trim().toLowerCase();
-  const fFrom = normDate(document.getElementById('fTxFrom').value);
-  const fTo = normDate(document.getElementById('fTxTo').value);
+  const fFrom = normDate(document.getElementById('fTxFrom').value), fTo = normDate(document.getElementById('fTxTo').value);
   const fSort = document.getElementById('fTxSort').value;
 
   let inc = 0, exp = 0;
@@ -789,30 +843,34 @@ function renderTx() {
   document.getElementById('kpiExp').innerText = fmtMoney(exp);
 
   document.getElementById('txList').innerHTML = list.length ? list.map(t => {
-    const badge = t.type === 'income' ? '<span class="badge bg-success">درآمد</span>'
-      : t.type === 'expense' ? '<span class="badge bg-danger">هزینه</span>' : '<span class="badge bg-info">انتقال</span>';
+    const av = getCatIcon(t.category, t.type);
     const accTxt = t.type === 'transfer' ? `${getAccName(t.fromAcc)} ⬅ ${getAccName(t.toAcc)}` : getAccName(t.fromAcc);
+    const amtCls = t.type === 'income' ? 'text-success' : (t.type === 'expense' ? 'text-danger' : 'text-primary');
+    const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '');
     const tagsHtml = (t.tags||[]).map(g => `<span class="tag-chip">${g}</span>`).join('');
-    return `<div class="list-item">
-      <div>
-        <div>${badge} <strong>${t.category}</strong> ${tagsHtml}</div>
-        <div class="text-muted" style="margin-top:3px;">${t.date} | ${accTxt}</div>
-        ${t.notes ? `<div class="text-muted">${t.notes}</div>` : ''}
+    return `<div class="tx-card">
+      <div class="tx-left">
+        <div class="tx-avatar" style="background:${av.bg};">${av.icon}</div>
+        <div class="tx-info">
+          <div class="tx-title">${t.category} ${tagsHtml}</div>
+          <div class="tx-meta">${fmtDateFa(t.date)} • ${accTxt}</div>
+          ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
+        </div>
       </div>
-      <div style="text-align:left;">
-        <div style="font-weight:bold;">${fmtMoney(t.amount)}</div>
+      <div class="tx-right">
+        <div class="tx-amt ${amtCls}">${sign}${fmtMoney(t.amount)}</div>
         ${t.fee > 0 ? `<div class="text-muted">کارمزد: ${fmtMoney(t.fee)}</div>` : ''}
-        <div style="margin-top:4px;">
-          ${t.receipt ? `<button class="btn btn-sm btn-outline" onclick="showReceipt('${t.id}')">📷</button>` : ''}
-          <button class="btn btn-sm btn-outline" onclick="openTxModal('${t.id}')">✏️</button>
-          <button class="btn btn-sm btn-outline" onclick="delTx('${t.id}')">🗑️</button>
+        <div style="display:flex; gap:4px;">
+          ${t.receipt ? `<button class="btn btn-icon" onclick="showReceipt('${t.id}')">📷</button>` : ''}
+          <button class="btn btn-icon" onclick="openTxModal('${t.id}')">✏️</button>
+          <button class="btn btn-icon" onclick="delTx('${t.id}')">🗑️</button>
         </div>
       </div>
     </div>`;
-  }).join('') : '<div class="text-muted" style="text-align:center; padding:14px;">تراکنشی یافت نشد.</div>';
+  }).join('') : '<div class="text-muted" style="text-align:center; padding:24px;">تراکنشی در این بازه یافت نشد.</div>';
 }
 
-// ========== پارسر هوشمند پیامک + صندوق تایید + تشخیص انتقال ==========
+// پارسر پیامک
 function parseBankSmsCore(rawText, sender) {
   const text = String(rawText || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ي/g, 'ی').replace(/ك/g, 'ک');
   const isInc = /(واریز|بستانکار|افزایش|سود|بازگشت وجه|\+\s*[\d,]+)/.test(text);
@@ -844,76 +902,54 @@ function parseBankSmsCore(rawText, sender) {
   if (matched) fromAcc = matched.id;
 
   let cat = type === 'income' ? 'سایر درآمدها' : (db.expCats[db.expCats.length - 1] || 'سایر هزینه‌ها');
-  if (type === 'expense') {
-    const rule = db.smsRules.find(r => text.includes(r.key));
-    if (rule) cat = rule.cat;
-  }
+  if (type === 'expense') { const rule = db.smsRules.find(r => text.includes(r.key)); if (rule) cat = rule.cat; }
   return { type, amount, fee, date, fromAcc, toAcc: '', category: cat, tags: [], notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 65) };
 }
-
 function parseSmsToForm(val) {
   if (!val || val.length < 10) return;
   const p = parseBankSmsCore(val, ''); if (!p) return;
   document.getElementById('txType').value = p.type; onTxTypeChange();
-  document.getElementById('txCat').value = p.category;
-  document.getElementById('txAmt').value = p.amount; document.getElementById('txFee').value = p.fee;
-  document.getElementById('txDate').value = p.date;
+  document.getElementById('txCat').value = p.category; document.getElementById('txAmt').value = p.amount;
+  document.getElementById('txFee').value = p.fee; document.getElementById('txDate').value = p.date;
   if (p.fromAcc) document.getElementById('txFrom').value = p.fromAcc;
   document.getElementById('txNote').value = p.notes;
 }
-
 window.checkOfflineSms = function(manual) {
-  if (!window.AndroidBridge || !window.AndroidBridge.getPendingSms) {
-    if (manual) toast('فقط در نسخه اندروید فعال است'); return;
-  }
+  if (!window.AndroidBridge || !window.AndroidBridge.getPendingSms) { if (manual) toast('فقط در نسخه اندروید فعال است'); return; }
   try {
     const arr = JSON.parse(window.AndroidBridge.getPendingSms() || '[]');
     if (!arr.length) { if (manual) toast('پیامک بانکی جدیدی نیست'); return; }
     arr.forEach(item => {
       const p = parseBankSmsCore(item.body, item.sender);
       if (p) {
-        // تشخیص خودکار انتقال بین حساب‌های خودت
-        const oppositeIdx = db.pendingSms.findIndex(x => x.amount === p.amount && x.fromAcc !== p.fromAcc && x.type !== p.type && x.type !== 'transfer');
-        if (oppositeIdx >= 0) {
-          const opp = db.pendingSms[oppositeIdx];
-          opp.type = 'transfer'; opp.category = 'انتقال بین حساب';
-          if (p.type === 'income') { opp.toAcc = p.fromAcc; } else { opp.toAcc = opp.fromAcc; opp.fromAcc = p.fromAcc; opp.fee = p.fee; }
-        } else {
-          db.pendingSms.push({ pid: 'P' + Date.now() + Math.floor(Math.random()*99), ...p });
-        }
+        const oppIdx = db.pendingSms.findIndex(x => x.amount === p.amount && x.fromAcc !== p.fromAcc && x.type !== p.type && x.type !== 'transfer');
+        if (oppIdx >= 0) {
+          const opp = db.pendingSms[oppIdx]; opp.type = 'transfer'; opp.category = 'انتقال بین حساب';
+          if (p.type === 'income') opp.toAcc = p.fromAcc; else { opp.toAcc = opp.fromAcc; opp.fromAcc = p.fromAcc; opp.fee = p.fee; }
+        } else db.pendingSms.push({ pid: 'P' + Date.now() + Math.floor(Math.random()*99), ...p });
       }
     });
-    saveDB();
-    toast('پیامک‌های جدید به صندوق تایید اضافه شدند');
+    saveDB(); toast('پیامک‌های جدید به صندوق تایید اضافه شدند');
   } catch (e) {}
 };
-
 function renderPendingSms() {
   const wrap = document.getElementById('pendingSmsWrap');
   if (!db.pendingSms.length) { wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div class="pending-box">
-    <strong style="color:var(--warn);">📩 ${db.pendingSms.length} پیامک بانکی در انتظار تایید:</strong>
+    <strong style="color:var(--warn);">📩 ${toFaDigits(db.pendingSms.length)} پیامک در انتظار تایید:</strong>
     ${db.pendingSms.map((p, i) => `
       <div class="list-item" style="padding:6px 0;">
-        <div>
-          <strong>${p.type==='transfer'?'انتقال':(p.type==='income'?'واریز':'برداشت')} ${fmtMoney(p.amount)}</strong>
-          <div class="text-muted">${p.category} | ${getAccName(p.fromAcc)}</div>
-        </div>
-        <div style="display:flex; gap:4px;">
-          <button class="btn btn-sm btn-success" onclick="approveSms(${i})">✅ تایید</button>
-          <button class="btn btn-sm btn-outline" onclick="dismissSms(${i})">✖</button>
-        </div>
+        <div><strong>${p.type==='transfer'?'انتقال':(p.type==='income'?'واریز':'برداشت')} ${fmtMoney(p.amount)}</strong>
+        <div class="text-muted">${p.category} • ${getAccName(p.fromAcc)}</div></div>
+        <div style="display:flex;gap:4px;"><button class="btn btn-sm btn-success" onclick="approveSms(${i})">✅</button>
+        <button class="btn btn-sm btn-outline" onclick="dismissSms(${i})">✖</button></div>
       </div>`).join('')}
   </div>`;
 }
-function approveSms(i) {
-  const p = db.pendingSms.splice(i, 1)[0];
-  db.transactions.unshift({ id: 'TX' + Date.now(), ...p });
-  saveDB(); toast('تراکنش تایید و ثبت شد');
-}
+function approveSms(i) { const p = db.pendingSms.splice(i, 1)[0]; db.transactions.unshift({ id: 'TX' + Date.now(), ...p }); saveDB(); toast('ثبت شد'); }
 function dismissSms(i) { db.pendingSms.splice(i, 1); saveDB(); }
 
-// ========== تحلیل، نمودارها و تقویم مالی ==========
+// تحلیل و تقویم
 function renderStats() {
   const t = todayStr(), [y, m, dStr] = t.split('/'), dayNum = Math.max(1, parseInt(dStr, 10) || 1);
   const monthPrefix = `${y}/${m}/`;
@@ -944,22 +980,21 @@ function renderStats() {
   document.getElementById('catChartWrap').innerHTML = cats.length ? cats.map(([k, v], idx) => {
     const pct = Math.round((v / totalCatExp) * 100);
     return `<div class="bar-row">
-      <div class="row-between"><span>${k} (${pct}%)</span><strong>${fmtMoney(v)}</strong></div>
+      <div class="row-between"><span>${k} (${toFaDigits(pct)}%)</span><strong>${fmtMoney(v)}</strong></div>
       <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${CHART_COLORS[idx % CHART_COLORS.length]};"></div></div>
     </div>`;
   }).join('') : '<div class="text-muted">داده‌ای برای نمودار نیست.</div>';
 
-  // تقویم مالی ماه جاری
-  document.getElementById('calMonthLabel').innerText = `${y}/${m}`;
+  document.getElementById('calMonthLabel').innerText = `${FA_MONTHS[parseInt(m,10)]} ${toFaDigits(y)}`;
   let calHtml = '';
   for (let day = 1; day <= 31; day++) {
     const info = dayMap[day] || { inc: 0, exp: 0 };
     const hasLoan = db.loans.some(l => l.day === day && l.paid < l.total);
-    calHtml += `<div class="cal-cell" style="${day===dayNum?'border-color:var(--primary);':''}">
-      <div class="dnum">${day} ${hasLoan ? '🔔' : ''}</div>
+    calHtml += `<div class="cal-cell" style="${day===dayNum?'border-color:var(--primary);background:var(--primary-soft);':''}">
+      <div class="dnum">${toFaDigits(day)} ${hasLoan ? '🔔' : ''}</div>
       <div style="font-size:9.5px;">
-        ${info.inc ? `<div class="text-success">+${privacyMode?'*':Math.round(info.inc/(unit==='toman'?10000:1000))}k</div>` : ''}
-        ${info.exp ? `<div class="text-danger">-${privacyMode?'*':Math.round(info.exp/(unit==='toman'?10000:1000))}k</div>` : ''}
+        ${info.inc ? `<div class="text-success">+${privacyMode?'*':toFaDigits(Math.round(info.inc/(unit==='toman'?10000:1000)))}k</div>` : ''}
+        ${info.exp ? `<div class="text-danger">-${privacyMode?'*':toFaDigits(Math.round(info.exp/(unit==='toman'?10000:1000)))}k</div>` : ''}
       </div>
     </div>`;
   }
@@ -967,19 +1002,17 @@ function renderStats() {
 
   const tags = Object.entries(tagMap).sort((a,b) => b[1] - a[1]);
   document.getElementById('tagSummaryWrap').innerHTML = tags.length ? tags.map(([k, v]) => `
-    <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">هنوز تگی روی تراکنش‌ها ثبت نشده.</div>';
+    <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">تگی ثبت نشده است.</div>';
 }
 
-// ========== اقساط، چک، اشخاص، تکرارشونده، همخرج ==========
+// ابزارها
 function saveLoan() {
-  const name = document.getElementById('loanName').value.trim(), amt = Number(document.getElementById('loanAmt').value)||0;
-  if (!name || amt <= 0) return;
+  const name = document.getElementById('loanName').value.trim(), amt = Number(document.getElementById('loanAmt').value)||0; if (!name || amt <= 0) return;
   db.loans.push({ id:'LN'+Date.now(), name, amount:amt, total:Number(document.getElementById('loanTotal').value)||12, paid:Number(document.getElementById('loanPaid').value)||0, day:Number(document.getElementById('loanDay').value)||1 });
   closeModal('loanModal'); saveDB();
 }
 function payOneInst(id) {
-  const l = db.loans.find(x => x.id === id); if (!l || l.paid >= l.total) return;
-  l.paid++;
+  const l = db.loans.find(x => x.id === id); if (!l || l.paid >= l.total) return; l.paid++;
   if (db.accounts.length && confirm('از اولین حساب بانکی کسر شود؟')) {
     db.transactions.unshift({ id:'TX'+Date.now(), type:'expense', category:'اقساط و وام', amount:l.amount, fee:0, fromAcc:db.accounts[0].id, toAcc:'', date:todayStr(), tags:['#قسط'], notes:`قسط ${l.paid} از ${l.total} - ${l.name}` });
   }
@@ -987,23 +1020,20 @@ function payOneInst(id) {
 }
 function delLoan(id) { db.loans = db.loans.filter(x => x.id !== id); saveDB(); }
 function saveCheck() {
-  const party = document.getElementById('chkParty').value.trim(), amt = Number(document.getElementById('chkAmt').value)||0;
-  if (!party || amt <= 0) return;
+  const party = document.getElementById('chkParty').value.trim(), amt = Number(document.getElementById('chkAmt').value)||0; if (!party || amt <= 0) return;
   db.checks.push({ id:'CK'+Date.now(), type:document.getElementById('chkType').value, party, amount:amt, date:normDate(document.getElementById('chkDate').value), done:false });
   closeModal('checkModal'); saveDB();
 }
 function toggleCheck(id) { const c = db.checks.find(x => x.id === id); if (c) { c.done = !c.done; saveDB(); } }
 function delCheck(id) { db.checks = db.checks.filter(x => x.id !== id); saveDB(); }
 function savePerson() {
-  const name = document.getElementById('perName').value.trim(), amt = Number(document.getElementById('perAmt').value)||0;
-  if (!name || amt <= 0) return;
+  const name = document.getElementById('perName').value.trim(), amt = Number(document.getElementById('perAmt').value)||0; if (!name || amt <= 0) return;
   db.people.push({ id:'PR'+Date.now(), name, type:document.getElementById('perType').value, amount:amt, note:document.getElementById('perNote').value.trim() });
   closeModal('personModal'); saveDB();
 }
 function delPerson(id) { db.people = db.people.filter(x => x.id !== id); saveDB(); }
 function saveRecur() {
-  const title = document.getElementById('recTitle').value.trim(), amt = Number(document.getElementById('recAmt').value)||0;
-  if (!title || amt <= 0) return;
+  const title = document.getElementById('recTitle').value.trim(), amt = Number(document.getElementById('recAmt').value)||0; if (!title || amt <= 0) return;
   db.recurring.push({ id:'RC'+Date.now(), title, amount:amt, day:Number(document.getElementById('recDay').value)||1 });
   closeModal('recurModal'); saveDB();
 }
@@ -1013,13 +1043,9 @@ function applyRecur(id) {
   saveDB(); toast('ثبت شد');
 }
 function delRecur(id) { db.recurring = db.recurring.filter(x => x.id !== id); saveDB(); }
-
 function addSplit() {
-  const who = document.getElementById('spWho').value.trim(), amt = Number(document.getElementById('spAmt').value)||0;
-  if (!who || amt <= 0) return;
-  db.splits.push({ id:'SP'+Date.now(), who, amt });
-  document.getElementById('spWho').value = ''; document.getElementById('spAmt').value = '';
-  saveDB();
+  const who = document.getElementById('spWho').value.trim(), amt = Number(document.getElementById('spAmt').value)||0; if (!who || amt <= 0) return;
+  db.splits.push({ id:'SP'+Date.now(), who, amt }); document.getElementById('spWho').value = ''; document.getElementById('spAmt').value = ''; saveDB();
 }
 function clearSplit() { if (confirm('پاک شود؟')) { db.splits = []; saveDB(); } }
 
@@ -1028,10 +1054,10 @@ function renderTools() {
   document.getElementById('loanList').innerHTML = db.loans.length ? db.loans.map(l => {
     const rem = Math.max(0, l.total - l.paid) * l.amount; remTotal += rem;
     return `<div class="card">
-      <div class="row-between"><strong>📅 ${l.name}</strong><button class="btn btn-sm btn-outline" onclick="delLoan('${l.id}')">🗑️</button></div>
-      <div class="text-muted">قسط: ${fmtMoney(l.amount)} | ${l.paid}/${l.total} | روز ${l.day}</div>
-      <div class="row-between" style="margin-top:6px;"><span class="text-danger">مانده: ${fmtMoney(rem)}</span>
-      ${l.paid < l.total ? `<button class="btn btn-sm btn-success" onclick="payOneInst('${l.id}')">✅ پرداخت قسط</button>` : '<span class="badge bg-success">تسویه</span>'}</div>
+      <div class="row-between"><strong>📅 ${l.name}</strong><button class="btn btn-icon" onclick="delLoan('${l.id}')">🗑️</button></div>
+      <div class="text-muted" style="margin:4px 0;">قسط: ${fmtMoney(l.amount)} • ${toFaDigits(l.paid)} از ${toFaDigits(l.total)} • روز ${toFaDigits(l.day)}</div>
+      <div class="row-between" style="margin-top:8px;"><span class="text-danger" style="font-weight:700;">مانده: ${fmtMoney(rem)}</span>
+      ${l.paid < l.total ? `<button class="btn btn-sm btn-success" onclick="payOneInst('${l.id}')">✅ پرداخت قسط</button>` : '<span class="badge bg-success">تسویه شد</span>'}</div>
     </div>`;
   }).join('') : '<div class="card text-muted" style="text-align:center;">وامی ثبت نشده.</div>';
   document.getElementById('kpiLoanRem').innerText = fmtMoney(remTotal);
@@ -1039,21 +1065,20 @@ function renderTools() {
   document.getElementById('checkList').innerHTML = db.checks.length ? db.checks.map(c => `
     <div class="list-item"><div><span class="badge ${c.type==='pay'?'bg-danger':'bg-success'}">${c.type==='pay'?'پرداختی':'دریافتی'}</span>
     <strong style="${c.done?'text-decoration:line-through;opacity:0.5':''}">${c.party}</strong>
-    <div class="text-muted">${c.date} | ${fmtMoney(c.amount)}</div></div>
-    <div><button class="btn btn-sm btn-outline" onclick="toggleCheck('${c.id}')">${c.done?'↩️':'✅'}</button>
-    <button class="btn btn-sm btn-outline" onclick="delCheck('${c.id}')">🗑️</button></div></div>`).join('') : '<div class="text-muted" style="text-align:center;">چکی ثبت نشده.</div>';
+    <div class="text-muted">${fmtDateFa(c.date)} • ${fmtMoney(c.amount)}</div></div>
+    <div style="display:flex;gap:4px;"><button class="btn btn-icon" onclick="toggleCheck('${c.id}')">${c.done?'↩️':'✅'}</button>
+    <button class="btn btn-icon" onclick="delCheck('${c.id}')">🗑️</button></div></div>`).join('') : '<div class="text-muted" style="text-align:center;">چکی ثبت نشده.</div>';
 
   document.getElementById('personList').innerHTML = db.people.length ? db.people.map(p => `
     <div class="list-item"><div><span class="badge ${p.type==='credit'?'bg-success':'bg-danger'}">${p.type==='credit'?'طلب':'بدهی'}</span>
-    <strong>${p.name}</strong><div class="text-muted">${fmtMoney(p.amount)} ${p.note?'| '+p.note:''}</div></div>
-    <button class="btn btn-sm btn-outline" onclick="delPerson('${p.id}')">🗑️</button></div>`).join('') : '<div class="text-muted" style="text-align:center;">موردی ثبت نشده.</div>';
+    <strong>${p.name}</strong><div class="text-muted">${fmtMoney(p.amount)} ${p.note?'• '+p.note:''}</div></div>
+    <button class="btn btn-icon" onclick="delPerson('${p.id}')">🗑️</button></div>`).join('') : '<div class="text-muted" style="text-align:center;">موردی ثبت نشده.</div>';
 
   document.getElementById('recurList').innerHTML = db.recurring.length ? db.recurring.map(r => `
-    <div class="list-item"><div><strong>${r.title}</strong><div class="text-muted">${fmtMoney(r.amount)} | روز ${r.day} هر ماه</div></div>
-    <div><button class="btn btn-sm btn-success" onclick="applyRecur('${r.id}')">➕ ثبت این ماه</button>
-    <button class="btn btn-sm btn-outline" onclick="delRecur('${r.id}')">🗑️</button></div></div>`).join('') : '<div class="text-muted" style="text-align:center;">مورد ثابتی ثبت نشده.</div>';
+    <div class="list-item"><div><strong>${r.title}</strong><div class="text-muted">${fmtMoney(r.amount)} • روز ${toFaDigits(r.day)} هر ماه</div></div>
+    <div style="display:flex;gap:4px;"><button class="btn btn-sm btn-success" onclick="applyRecur('${r.id}')">➕ ثبت</button>
+    <button class="btn btn-icon" onclick="delRecur('${r.id}')">🗑️</button></div></div>`).join('') : '<div class="text-muted" style="text-align:center;">مورد ثابتی ثبت نشده.</div>';
 
-  // همخرج
   const peopleTotals = {}; let sumAll = 0;
   db.splits.forEach(s => { peopleTotals[s.who] = (peopleTotals[s.who]||0) + s.amt; sumAll += s.amt; });
   document.getElementById('splitList').innerHTML = db.splits.map(s => `<div class="list-item"><span>${s.who}</span><strong>${fmtMoney(s.amt)}</strong></div>`).join('');
@@ -1061,36 +1086,28 @@ function renderTools() {
   if (names.length > 1) {
     const share = sumAll / names.length;
     document.getElementById('splitResult').innerHTML = `<strong>سهم هر نفر: ${fmtMoney(Math.round(share))}</strong>` +
-      names.map(n => {
-        const diff = peopleTotals[n] - share;
-        return `<div class="text-muted">${n}: ${diff >= 0 ? `<span class="text-success">بستانکار ${fmtMoney(Math.round(diff))}</span>` : `<span class="text-danger">بدهکار ${fmtMoney(Math.round(-diff))}</span>`}</div>`;
-      }).join('');
+      names.map(n => { const diff = peopleTotals[n] - share; return `<div class="text-muted">${n}: ${diff >= 0 ? `<span class="text-success">بستانکار ${fmtMoney(Math.round(diff))}</span>` : `<span class="text-danger">بدهکار ${fmtMoney(Math.round(-diff))}</span>`}</div>`; }).join('');
   } else document.getElementById('splitResult').innerHTML = '';
 }
 
-// ========== امنیت، یادآور و بکاپ ==========
+// امنیت و بکاپ
 function toggleBioLock() {
   if (!window.AndroidBridge || !window.AndroidBridge.setBioLock) return toast('فقط در نسخه اندروید فعال است');
-  const next = !window.AndroidBridge.getBioLock();
-  window.AndroidBridge.setBioLock(next);
+  const next = !window.AndroidBridge.getBioLock(); window.AndroidBridge.setBioLock(next);
   document.getElementById('bioBtn').innerText = next ? 'روشن 🔒' : 'خاموش';
-  toast(next ? 'قفل اثرانگشت فعال شد' : 'قفل اثرانگشت غیرفعال شد');
 }
-
 function checkDueNotifications(manual) {
   const todayDay = parseInt(todayStr().split('/')[2], 10);
   const dueLoans = db.loans.filter(l => l.paid < l.total && (l.day === todayDay || l.day === todayDay + 1));
-  const dueChecks = db.checks.filter(c => !c.done && (c.date === todayStr() || c.date === getPersianDate(1)));
+  const dueChecks = db.checks.filter(c => !c.done && (normDate(c.date) === todayStr() || normDate(c.date) === getPersianDate(1)));
   if (dueLoans.length || dueChecks.length) {
-    const msg = `اقساط نزدیک: ${dueLoans.map(x=>x.name).join('، ') || 'ندارد'} | چک‌ها: ${dueChecks.map(x=>x.party).join('، ') || 'ندارد'}`;
+    const msg = `اقساط: ${dueLoans.map(x=>x.name).join('، ') || 'ندارد'} | چک‌ها: ${dueChecks.map(x=>x.party).join('، ') || 'ندارد'}`;
     if (window.AndroidBridge && window.AndroidBridge.showNotification) window.AndroidBridge.showNotification('یادآور مالی EsiPay', msg);
     else if (manual) toast(msg);
-  } else if (manual) toast('سررسید نزدیکی برای امروز و فردا ندارید');
+  } else if (manual) toast('سررسید نزدیکی ندارید');
 }
-
 function exportBackupJSON() {
-  const fileName = 'esipay-backup-' + todayStr().replace(/\//g, '-') + '.json';
-  const jsonStr = JSON.stringify(db, null, 2);
+  const fileName = 'esipay-backup-' + todayStr().replace(/\//g, '-') + '.json', jsonStr = JSON.stringify(db, null, 2);
   if (window.AndroidBridge && window.AndroidBridge.saveBackupToDownloads) window.AndroidBridge.saveBackupToDownloads(fileName, jsonStr);
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([jsonStr], {type:'application/json'})); a.download = fileName; a.click(); }
 }
@@ -1101,7 +1118,10 @@ function importBackupJSON(input) {
     try {
       const p = JSON.parse(e.target.result);
       if (!p.accounts || !p.transactions) throw 0;
-      if (confirm('کل اطلاعات با این بکاپ جایگزین شود؟')) { db = { ...loadDB(), ...p }; saveDB(); toast('بکاپ بازیابی شد'); }
+      if (confirm('کل اطلاعات با این بکاپ جایگزین شود؟')) {
+        p.transactions.forEach(t => { t.date = normDate(t.date); });
+        db = { ...loadDB(), ...p }; saveDB(); toast('بکاپ بازیابی شد');
+      }
     } catch { toast('فایل نامعتبر است'); }
     input.value = '';
   };
@@ -1109,16 +1129,13 @@ function importBackupJSON(input) {
 }
 function exportTxCSV() {
   const rows = [['تاریخ','نوع','دسته‌بندی','مبلغ(ریال)','کارمزد','حساب مبدأ','تگ‌ها','توضیحات']];
-  db.transactions.forEach(t => rows.push([t.date, t.type, t.category, t.amount, t.fee||0, getAccName(t.fromAcc), (t.tags||[]).join(' '), t.notes||'']));
+  db.transactions.forEach(t => rows.push([normDate(t.date), t.type, t.category, t.amount, t.fee||0, getAccName(t.fromAcc), (t.tags||[]).join(' '), t.notes||'']));
   const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
   const fileName = 'esipay-tx-' + todayStr().replace(/\//g, '-') + '.csv';
   if (window.AndroidBridge && window.AndroidBridge.saveBackupToDownloads) window.AndroidBridge.saveBackupToDownloads(fileName, csv);
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download = fileName; a.click(); }
 }
-function clearAllData() {
-  if (!confirm('همه اطلاعات پاک شود؟')) return;
-  localStorage.removeItem(DB_KEY); db = loadDB(); saveDB(); toast('پاکسازی شد');
-}
+function clearAllData() { if (!confirm('همه اطلاعات پاک شود؟')) return; localStorage.removeItem(DB_KEY); db = loadDB(); saveDB(); toast('پاکسازی شد'); }
 
 function renderAll() { renderTx(); renderStats(); renderAcc(); renderTools(); }
 
@@ -1126,9 +1143,7 @@ function renderAll() { renderTx(); renderStats(); renderAcc(); renderTools(); }
   if (localStorage.getItem('hb_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeBtn').innerText = '☀️'; }
   document.getElementById('unitBtn').innerText = unit === 'toman' ? 'تومان' : 'ریال';
   document.getElementById('privBtn').innerText = privacyMode ? '🙈' : '👁️';
-  if (window.AndroidBridge && window.AndroidBridge.getBioLock) {
-    document.getElementById('bioBtn').innerText = window.AndroidBridge.getBioLock() ? 'روشن 🔒' : 'خاموش';
-  }
+  if (window.AndroidBridge && window.AndroidBridge.getBioLock) document.getElementById('bioBtn').innerText = window.AndroidBridge.getBioLock() ? 'روشن 🔒' : 'خاموش';
   renderAll();
   setTimeout(() => { checkOfflineSms(false); checkDueNotifications(false); }, 600);
 })();
