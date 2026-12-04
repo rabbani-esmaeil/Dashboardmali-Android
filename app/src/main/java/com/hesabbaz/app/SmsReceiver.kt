@@ -12,7 +12,7 @@ import java.net.URL
 class SmsReceiver : BroadcastReceiver() {
 
     companion object {
-        private const val WEBHOOK_URL = "app/src/main/java/com/hesabbaz/app/SmsReceiver.kt"
+        private const val WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwv2FaHQGae7jd_R8mETN3EaHtcjzp7rBe1epAB6AjlDiyfHASbsjj4rjfxt2nCE3k/exec"
         private const val SECRET_KEY = "DDontspyy@11"
     }
 
@@ -28,12 +28,20 @@ class SmsReceiver : BroadcastReceiver() {
             groupedBySender.getOrPut(sender) { StringBuilder() }.append(body)
         }
 
-        for ((sender, sb) in groupedBySender) {
-            val fullText = sb.toString().trim()
-            if (looksLikeBankSms(fullText)) {
-                sendSmsToSheet(sender, fullText)
+        val bankMessages = groupedBySender.filter { looksLikeBankSms(it.value.toString().trim()) }
+        if (bankMessages.isEmpty()) return
+
+        // نگه داشتن فرآیند زنده تا اتمام ارسال شبکه
+        val pendingResult = goAsync()
+        Thread {
+            try {
+                for ((sender, sb) in bankMessages) {
+                    sendSmsToSheet(sender, sb.toString().trim())
+                }
+            } finally {
+                pendingResult.finish()
             }
-        }
+        }.start()
     }
 
     private fun looksLikeBankSms(text: String): Boolean {
@@ -42,33 +50,31 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun sendSmsToSheet(sender: String, body: String) {
-        Thread {
-            try {
-                val payload = JSONObject().apply {
-                    put("secret", SECRET_KEY)
-                    put("sender", sender)
-                    put("body", body)
-                }.toString()
+        try {
+            val payload = JSONObject().apply {
+                put("secret", SECRET_KEY)
+                put("sender", sender)
+                put("body", body)
+            }.toString()
 
-                val url = URL(WEBHOOK_URL)
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    doOutput = true
-                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                    connectTimeout = 15000
-                    readTimeout = 15000
-                }
-
-                OutputStreamWriter(conn.outputStream, "UTF-8").use { writer ->
-                    writer.write(payload)
-                    writer.flush()
-                }
-
-                // خواندن پاسخ برای دنبال کردن ریدایرکت احتمالی Google Apps Script
-                conn.responseCode
-                conn.disconnect()
-            } catch (_: Exception) {
+            val url = URL(WEBHOOK_URL)
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                instanceFollowRedirects = true
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                connectTimeout = 20000
+                readTimeout = 20000
             }
-        }.start()
+
+            OutputStreamWriter(conn.outputStream, "UTF-8").use { writer ->
+                writer.write(payload)
+                writer.flush()
+            }
+
+            conn.responseCode
+            conn.disconnect()
+        } catch (_: Exception) {
+        }
     }
 }
