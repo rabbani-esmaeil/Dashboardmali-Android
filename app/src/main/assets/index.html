@@ -290,10 +290,49 @@
     </div>
 
     <div id="pane-loans" class="sub-pane active">
-      <div class="card row-between">
-        <div><div class="kpi-title">مانده کل اقساط</div><div class="kpi-val text-danger" id="kpiLoanRem">0</div></div>
-        <button class="btn btn-sm btn-primary" onclick="openModal('loanModal')">➕ وام جدید</button>
+      <div class="kpi-grid">
+        <div class="card kpi-card kpi-exp"><div class="kpi-title">مانده پرداخت‌نشده (فیلتر)</div><div class="kpi-val text-danger" id="kpiLoanRem">0</div></div>
+        <div class="card kpi-card kpi-inc"><div class="kpi-title">پرداخت‌شده (فیلتر)</div><div class="kpi-val text-success" id="kpiLoanPaid">0</div></div>
       </div>
+
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong>📅 مدیریت وام‌ها و اقساط</strong>
+        <button class="btn btn-sm btn-primary" onclick="openLoanModal()">➕ وام جدید</button>
+      </div>
+
+      <div class="filters">
+        <select id="fLoanYear" onchange="renderLoans()">
+          <option value="all">همه سال‌ها</option>
+          <option value="1405" selected>۱۴۰۵</option>
+          <option value="1406">۱۴۰۶</option>
+          <option value="1407">۱۴۰۷</option>
+          <option value="1408">۱۴۰۸</option>
+        </select>
+        <select id="fLoanMonth" onchange="renderLoans()">
+          <option value="all">همه ماه‌ها</option>
+          <option value="01">فروردین</option><option value="02">اردیبهشت</option><option value="03">خرداد</option>
+          <option value="04">تیر</option><option value="05">مرداد</option><option value="06">شهریور</option>
+          <option value="07">مهر</option><option value="08">آبان</option><option value="09">آذر</option>
+          <option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option>
+        </select>
+        <select id="fLoanStatus" onchange="renderLoans()">
+          <option value="all">همه وضعیت‌ها</option>
+          <option value="unpaid">پرداخت‌نشده</option>
+          <option value="paid">پرداخت‌شده</option>
+        </select>
+        <select id="fLoanId" onchange="renderLoans()">
+          <option value="all">همه وام‌ها</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong id="loanChartTitle">📊 نمودار بار مالی اقساط</strong>
+          <span class="text-muted" id="loanChartSub"></span>
+        </div>
+        <div id="loanChartWrap"></div>
+      </div>
+
       <div id="loanList"></div>
     </div>
 
@@ -446,7 +485,7 @@
   </div>
 </div>
 
-<!-- مودال قسط -->
+<!-- مودال قسط جدید -->
 <div class="modal-bg" id="loanModal">
   <div class="modal-box">
     <div class="row-between" style="margin-bottom:10px;"><strong>➕ ثبت وام / قسط</strong><button class="btn btn-sm btn-outline" onclick="closeModal('loanModal')">✖</button></div>
@@ -456,6 +495,21 @@
     <label>تعداد پرداخت‌شده:</label><input type="number" id="loanPaid" value="0">
     <label>روز سررسید در ماه:</label><input type="number" id="loanDay" value="1" min="1" max="31">
     <button class="btn btn-primary" style="width:100%;" onclick="saveLoan()">ذخیره</button>
+  </div>
+</div>
+
+<!-- مودال ویرایش وام و لیست تکی اقساط -->
+<div class="modal-bg" id="loanEditModal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong id="loanEditTitle">✏️ ویرایش وام و اقساط</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('loanEditModal')">✖</button>
+    </div>
+    <input type="hidden" id="editLoanId">
+    <label>نام وام:</label>
+    <input type="text" id="editLoanName">
+    <div id="editLoanScheduleList" style="max-height:48vh; overflow-y:auto; margin:8px 0;"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveLoanEdits()">💾 ذخیره تغییرات وام</button>
   </div>
 </div>
 
@@ -494,8 +548,21 @@
   </div>
 </div>
 
+<!-- مودال نمایش رسید -->
 <div class="modal-bg" id="imgModal" onclick="closeModal('imgModal')">
   <div class="modal-box" style="text-align:center;"><img id="imgModalSrc" style="max-width:100%; border-radius:12px;"></div>
+</div>
+
+<!-- مودال تایید خروج -->
+<div class="modal-bg" id="exitModal">
+  <div class="modal-box" style="text-align:center;">
+    <h3 style="margin-top:0;">خروج از EsiPay</h3>
+    <p class="text-muted">آیا می‌خواهید از برنامه خارج شوید؟</p>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('exitModal')">انصراف</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="confirmExitApp()">خروج</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -521,7 +588,6 @@ function toFaDigits(str) { return String(str || '').replace(/\d/g, d => '۰۱۲�
 
 function normDate(str) {
   const clean = String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-  // اصلاح فرمت عجیب گوگل شیت مثل Thu Sep 12 1405 ...
   const gmt = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(14\d{2})\b/i);
   if (gmt) {
     const mm = EN_MONTHS[gmt[1].charAt(0).toUpperCase() + gmt[1].slice(1,3).toLowerCase()] || '01';
@@ -625,6 +691,28 @@ function goSub(name, btn) {
 }
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ========== مدیریت هوشمند دکمه Back اندروید ==========
+window.handleAndroidBack = function() {
+  const openModals = document.querySelectorAll('.modal-bg.open');
+  if (openModals.length > 0) {
+    openModals.forEach(m => m.classList.remove('open'));
+    return;
+  }
+  const txSec = document.getElementById('sec-tx');
+  if (!txSec.classList.contains('active')) {
+    goTab('tx', document.querySelector('.bottom-nav button'));
+    return;
+  }
+  openModal('exitModal');
+};
+
+function confirmExitApp() {
+  closeModal('exitModal');
+  if (window.AndroidBridge && window.AndroidBridge.exitApp) {
+    window.AndroidBridge.exitApp();
+  }
+}
 
 function setQuickRange(mode, btn) {
   document.querySelectorAll('#quickDateChips .chip').forEach(c => c.classList.remove('active'));
@@ -1005,20 +1093,157 @@ function renderStats() {
     <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">تگی ثبت نشده است.</div>';
 }
 
-// ابزارها
-function saveLoan() {
-  const name = document.getElementById('loanName').value.trim(), amt = Number(document.getElementById('loanAmt').value)||0; if (!name || amt <= 0) return;
-  db.loans.push({ id:'LN'+Date.now(), name, amount:amt, total:Number(document.getElementById('loanTotal').value)||12, paid:Number(document.getElementById('loanPaid').value)||0, day:Number(document.getElementById('loanDay').value)||1 });
-  closeModal('loanModal'); saveDB();
+// ========== ماژول پیشرفته وام و اقساط ==========
+function ensureLoanSchedule(l) {
+  if (Array.isArray(l.schedule) && l.schedule.length) return l.schedule;
+  const sch = [];
+  const t = todayStr().split('/');
+  let y = parseInt(t[0], 10) || 1405, m = parseInt(t[1], 10) || 1;
+  const d = String(l.day || 1).padStart(2, '0');
+  const total = Number(l.total) || 1;
+  const paid = Number(l.paid) || 0;
+  for (let i = 1; i <= total; i++) {
+    const mm = String(m).padStart(2, '0');
+    sch.push({ num: i, date: `${y}/${mm}/${d}`, amount: Number(l.amount) || 0, paid: i <= paid });
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  l.schedule = sch;
+  return sch;
 }
-function payOneInst(id) {
-  const l = db.loans.find(x => x.id === id); if (!l || l.paid >= l.total) return; l.paid++;
-  if (db.accounts.length && confirm('از اولین حساب بانکی کسر شود؟')) {
-    db.transactions.unshift({ id:'TX'+Date.now(), type:'expense', category:'اقساط و وام', amount:l.amount, fee:0, fromAcc:db.accounts[0].id, toAcc:'', date:todayStr(), tags:['#قسط'], notes:`قسط ${l.paid} از ${l.total} - ${l.name}` });
+
+function openLoanModal() { openModal('loanModal'); }
+
+function saveLoan() {
+  const name = document.getElementById('loanName').value.trim();
+  const amt = Number(document.getElementById('loanAmt').value) || 0;
+  const total = Number(document.getElementById('loanTotal').value) || 12;
+  const paid = Number(document.getElementById('loanPaid').value) || 0;
+  const day = Number(document.getElementById('loanDay').value) || 1;
+  if (!name || amt <= 0) return toast('اطلاعات وام را کامل کنید');
+  const loan = { id: 'LN' + Date.now(), name, amount: amt, total, paid, day };
+  ensureLoanSchedule(loan);
+  db.loans.push(loan);
+  closeModal('loanModal'); saveDB(); toast('وام ثبت شد');
+}
+
+function delLoan(id) {
+  if (!confirm('این وام و تمام اقساطش حذف شود؟')) return;
+  db.loans = db.loans.filter(x => x.id !== id);
+  saveDB(); toast('وام حذف شد');
+}
+
+function toggleInstPaid(loanId, instIdx) {
+  const l = db.loans.find(x => x.id === loanId); if (!l) return;
+  const sch = ensureLoanSchedule(l);
+  const inst = sch[instIdx]; if (!inst) return;
+  inst.paid = !inst.paid;
+  l.paid = sch.filter(x => x.paid).length;
+  if (inst.paid && db.accounts.length && confirm('مبلغ این قسط از اولین حساب بانکی کسر شود؟')) {
+    db.transactions.unshift({
+      id: 'TX' + Date.now(), type: 'expense', category: 'اقساط و وام',
+      amount: inst.amount, fee: 0, fromAcc: db.accounts[0].id, toAcc: '',
+      date: todayStr(), tags: ['#قسط'], notes: `قسط ${inst.num} - ${l.name}`
+    });
   }
   saveDB();
 }
-function delLoan(id) { db.loans = db.loans.filter(x => x.id !== id); saveDB(); }
+
+function openEditLoan(loanId) {
+  const l = db.loans.find(x => x.id === loanId); if (!l) return;
+  const sch = ensureLoanSchedule(l);
+  document.getElementById('editLoanId').value = l.id;
+  document.getElementById('editLoanName').value = l.name;
+  document.getElementById('editLoanScheduleList').innerHTML = sch.map((inst, i) => `
+    <div style="display:grid; grid-template-columns: 36px 1fr 1fr 34px; gap:5px; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border);">
+      <span class="text-muted">#${toFaDigits(inst.num)}</span>
+      <input type="text" id="ed_d_${i}" value="${inst.date}" style="margin:0; padding:5px;">
+      <input type="number" id="ed_a_${i}" value="${inst.amount}" style="margin:0; padding:5px;">
+      <input type="checkbox" id="ed_p_${i}" ${inst.paid ? 'checked' : ''} style="width:18px; height:18px; margin:0;">
+    </div>
+  `).join('');
+  openModal('loanEditModal');
+}
+
+function saveLoanEdits() {
+  const id = document.getElementById('editLoanId').value;
+  const l = db.loans.find(x => x.id === id); if (!l) return;
+  l.name = document.getElementById('editLoanName').value.trim() || l.name;
+  const sch = ensureLoanSchedule(l);
+  sch.forEach((inst, i) => {
+    inst.date = normDate(document.getElementById(`ed_d_${i}`).value) || inst.date;
+    inst.amount = Number(document.getElementById(`ed_a_${i}`).value) || 0;
+    inst.paid = document.getElementById(`ed_p_${i}`).checked;
+  });
+  l.paid = sch.filter(x => x.paid).length;
+  l.total = sch.length;
+  closeModal('loanEditModal'); saveDB(); toast('تغییرات اقساط ذخیره شد');
+}
+
+function renderLoans() {
+  const selLoan = document.getElementById('fLoanId');
+  const prevLoan = selLoan.value;
+  selLoan.innerHTML = '<option value="all">همه وام‌ها</option>' + db.loans.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  if (prevLoan) selLoan.value = prevLoan;
+
+  const fy = document.getElementById('fLoanYear').value;
+  const fm = document.getElementById('fLoanMonth').value;
+  const fs = document.getElementById('fLoanStatus').value;
+  const fl = document.getElementById('fLoanId').value;
+
+  let paidSum = 0, unpaidSum = 0;
+  const chartMap = {};
+  const filteredRows = [];
+
+  db.loans.forEach(l => {
+    if (fl !== 'all' && l.id !== fl) return;
+    const sch = ensureLoanSchedule(l);
+    sch.forEach((inst, idx) => {
+      const d = normDate(inst.date);
+      const [iy, im, iday] = d.split('/');
+      if (fy !== 'all' && iy !== fy) return;
+      if (fm !== 'all' && im !== fm) return;
+      if (fs === 'paid' && !inst.paid) return;
+      if (fs === 'unpaid' && inst.paid) return;
+
+      if (inst.paid) paidSum += inst.amount; else unpaidSum += inst.amount;
+      const key = fm === 'all' ? (FA_MONTHS[parseInt(im, 10)] || im) : `روز ${toFaDigits(parseInt(iday, 10))}`;
+      chartMap[key] = (chartMap[key] || 0) + inst.amount;
+      filteredRows.push({ loan: l, inst, idx });
+    });
+  });
+
+  document.getElementById('kpiLoanRem').innerText = fmtMoney(unpaidSum);
+  document.getElementById('kpiLoanPaid').innerText = fmtMoney(paidSum);
+
+  document.getElementById('loanChartTitle').innerText = fm === 'all' ? '📊 بار مالی ماهانه اقساط' : `📊 بار مالی روزانه (${FA_MONTHS[parseInt(fm,10)]})`;
+  const entries = Object.entries(chartMap);
+  const maxVal = Math.max(1, ...entries.map(e => e[1]));
+  document.getElementById('loanChartWrap').innerHTML = entries.length ? entries.map(([k, v]) => {
+    const pct = Math.round((v / maxVal) * 100);
+    return `<div class="bar-row">
+      <div class="row-between"><span>${k}</span><strong>${fmtMoney(v)}</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--primary);"></div></div>
+    </div>`;
+  }).join('') : '<div class="text-muted">قسطی در این فیلتر نیست.</div>';
+
+  filteredRows.sort((a, b) => normDate(a.inst.date).localeCompare(normDate(b.inst.date)));
+  document.getElementById('loanList').innerHTML = filteredRows.length ? filteredRows.map(r => `
+    <div class="card" style="padding:10px 12px;">
+      <div class="row-between">
+        <div>
+          <strong>${r.loan.name}</strong> <span class="text-muted">(قسط ${toFaDigits(r.inst.num)})</span>
+          <div class="text-muted">${fmtDateFa(r.inst.date)} • <strong>${fmtMoney(r.inst.amount)}</strong></div>
+        </div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button class="btn btn-sm ${r.inst.paid ? 'btn-success' : 'btn-outline'}" onclick="toggleInstPaid('${r.loan.id}', ${r.idx})">${r.inst.paid ? '✅ پرداخت شد' : 'پرداخت'}</button>
+          <button class="btn btn-icon" onclick="openEditLoan('${r.loan.id}')">✏️</button>
+          <button class="btn btn-icon" onclick="delLoan('${r.loan.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="card text-muted" style="text-align:center;">موردی یافت نشد.</div>';
+}
+
+// چک، اشخاص، تکرارشونده، همخرج
 function saveCheck() {
   const party = document.getElementById('chkParty').value.trim(), amt = Number(document.getElementById('chkAmt').value)||0; if (!party || amt <= 0) return;
   db.checks.push({ id:'CK'+Date.now(), type:document.getElementById('chkType').value, party, amount:amt, date:normDate(document.getElementById('chkDate').value), done:false });
@@ -1050,17 +1275,7 @@ function addSplit() {
 function clearSplit() { if (confirm('پاک شود؟')) { db.splits = []; saveDB(); } }
 
 function renderTools() {
-  let remTotal = 0;
-  document.getElementById('loanList').innerHTML = db.loans.length ? db.loans.map(l => {
-    const rem = Math.max(0, l.total - l.paid) * l.amount; remTotal += rem;
-    return `<div class="card">
-      <div class="row-between"><strong>📅 ${l.name}</strong><button class="btn btn-icon" onclick="delLoan('${l.id}')">🗑️</button></div>
-      <div class="text-muted" style="margin:4px 0;">قسط: ${fmtMoney(l.amount)} • ${toFaDigits(l.paid)} از ${toFaDigits(l.total)} • روز ${toFaDigits(l.day)}</div>
-      <div class="row-between" style="margin-top:8px;"><span class="text-danger" style="font-weight:700;">مانده: ${fmtMoney(rem)}</span>
-      ${l.paid < l.total ? `<button class="btn btn-sm btn-success" onclick="payOneInst('${l.id}')">✅ پرداخت قسط</button>` : '<span class="badge bg-success">تسویه شد</span>'}</div>
-    </div>`;
-  }).join('') : '<div class="card text-muted" style="text-align:center;">وامی ثبت نشده.</div>';
-  document.getElementById('kpiLoanRem').innerText = fmtMoney(remTotal);
+  renderLoans();
 
   document.getElementById('checkList').innerHTML = db.checks.length ? db.checks.map(c => `
     <div class="list-item"><div><span class="badge ${c.type==='pay'?'bg-danger':'bg-success'}">${c.type==='pay'?'پرداختی':'دریافتی'}</span>
