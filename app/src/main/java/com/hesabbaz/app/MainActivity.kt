@@ -3,6 +3,8 @@ package com.hesabbaz.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -20,7 +22,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.io.File
 import java.io.FileOutputStream
@@ -30,13 +35,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val FILE_CHOOSER_REQ = 202
+    private var isUnlocked = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        requestSmsPermissionsIfNeeded()
+        createNotificationChannel()
+        requestPermissionsIfNeeded()
 
         webView = findViewById(R.id.webView)
         webView.settings.apply {
@@ -48,7 +55,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.addJavascriptInterface(AndroidBridge(this), "AndroidBridge")
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (intent?.action == "com.hesabbaz.app.QUICK_ADD") {
+                    webView.evaluateJavascript("if(window.openTxModal) window.openTxModal();", null)
+                }
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
@@ -61,18 +75,46 @@ class MainActivity : AppCompatActivity() {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "*/*"
                 }
-                startActivityForResult(Intent.createChooser(intent, "انتخاب فایل بکاپ JSON"), FILE_CHOOSER_REQ)
+                startActivityForResult(Intent.createChooser(intent, "انتخاب فایل"), FILE_CHOOSER_REQ)
                 return true
             }
         }
 
-        webView.loadUrl("file:///android_asset/index.html")
+        val prefs = getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("bio_lock", false)) {
+            showBiometricPrompt()
+        } else {
+            isUnlocked = true
+            webView.loadUrl("file:///android_asset/index.html")
+        }
+    }
+
+    private fun showBiometricPrompt() {
+        val executor = ContextCompat.getMainExecutor(this)
+        val prompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                isUnlocked = true
+                webView.loadUrl("file:///android_asset/index.html")
+            }
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                super.onAuthenticationError(errorCode, errString)
+                Toast.makeText(this@MainActivity, "احراز هویت لغو شد", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("ورود به EsiPay")
+            .setSubtitle("برای مشاهده اطلاعات مالی، اثرانگشت یا رمز گوشی را وارد کنید")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build()
+        prompt.authenticate(info)
     }
 
     override fun onResume() {
         super.onResume()
-        if (this::webView.isInitialized) {
-            webView.evaluateJavascript("if(window.checkOfflineSms) window.checkOfflineSms();", null)
+        if (isUnlocked && this::webView.isInitialized) {
+            webView.evaluateJavascript("if(window.checkOfflineSms) window.checkOfflineSms(false);", null)
         }
     }
 
@@ -87,7 +129,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun requestSmsPermissionsIfNeeded() {
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ch = NotificationChannel("esipay_alerts", "یادآورهای مالی EsiPay", NotificationManager.IMPORTANCE_DEFAULT)
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(ch)
+        }
+    }
+
+    private fun requestPermissionsIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             val needed = mutableListOf<String>()
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
@@ -95,6 +145,9 @@ class MainActivity : AppCompatActivity() {
             }
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
                 needed.add(Manifest.permission.READ_SMS)
+            }
+            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.POST_NOTIFICATIONS)
             }
             if (needed.isNotEmpty()) {
                 ActivityCompat.requestPermissions(this, needed.toTypedArray(), 101)
@@ -123,26 +176,53 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun saveBackupToDownloads(fileName: String, jsonContent: String): Boolean {
+        fun setBioLock(enabled: Boolean) {
+            ctx.getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
+                .edit().putBoolean("bio_lock", enabled).apply()
+        }
+
+        @JavascriptInterface
+        fun getBioLock(): Boolean {
+            return ctx.getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
+                .getBoolean("bio_lock", false)
+        }
+
+        @JavascriptInterface
+        fun showNotification(title: String, body: String) {
+            try {
+                val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val notif = NotificationCompat.Builder(ctx, "esipay_alerts")
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                    .setAutoCancel(true)
+                    .build()
+                nm.notify((System.currentTimeMillis() % 10000).toInt(), notif)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun saveBackupToDownloads(fileName: String, content: String): Boolean {
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val values = ContentValues().apply {
                         put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                        put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                        put(MediaStore.Downloads.MIME_TYPE, if (fileName.endsWith(".csv")) "text/csv" else "application/json")
                         put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                     }
                     val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                     if (uri != null) {
-                        ctx.contentResolver.openOutputStream(uri)?.use { it.write(jsonContent.toByteArray(Charsets.UTF_8)) }
+                        ctx.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
                     }
                 } else {
                     val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                    FileOutputStream(File(dir, fileName)).use { it.write(jsonContent.toByteArray(Charsets.UTF_8)) }
+                    FileOutputStream(File(dir, fileName)).use { it.write(content.toByteArray(Charsets.UTF_8)) }
                 }
-                runOnUiThread { Toast.makeText(ctx, "بکاپ در پوشه Downloads ذخیره شد", Toast.LENGTH_LONG).show() }
+                runOnUiThread { Toast.makeText(ctx, "فایل در پوشه Downloads ذخیره شد", Toast.LENGTH_LONG).show() }
                 true
             } catch (e: Exception) {
-                runOnUiThread { Toast.makeText(ctx, "خطا در ذخیره بکاپ: ${e.message}", Toast.LENGTH_LONG).show() }
+                runOnUiThread { Toast.makeText(ctx, "خطا در ذخیره فایل: ${e.message}", Toast.LENGTH_LONG).show() }
                 false
             }
         }
