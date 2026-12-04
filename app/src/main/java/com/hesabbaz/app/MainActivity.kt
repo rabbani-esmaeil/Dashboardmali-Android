@@ -156,13 +156,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
+        if (this::webView.isInitialized && isUnlocked) {
+            webView.evaluateJavascript("if(window.handleAndroidBack) window.handleAndroidBack();", null)
         } else {
             super.onBackPressed()
         }
     }
-
     inner class AndroidBridge(private val ctx: Context) {
 
         @JavascriptInterface
@@ -175,6 +174,11 @@ class MainActivity : AppCompatActivity() {
             return data
         }
 
+        @JavascriptInterface
+        fun exitApp() {
+            runOnUiThread { finish() }
+        }
+        
         @JavascriptInterface
         fun setBioLock(enabled: Boolean) {
             ctx.getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
