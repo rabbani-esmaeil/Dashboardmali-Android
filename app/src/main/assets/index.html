@@ -59,7 +59,7 @@
     background: var(--bg); color: var(--text); margin-top: 4px; margin-bottom: 10px; font-size: 13px;
   }
   label { font-size: 12px; font-weight: bold; display: block; }
-  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .filters > * { flex: 1; min-width: 110px; margin: 0; }
   .list-item {
     border-bottom: 1px solid var(--border); padding: 10px 0;
@@ -107,13 +107,17 @@
   <!-- ۱. تراکنش‌ها -->
   <section id="sec-tx" class="section active">
     <div class="kpi-grid">
-      <div class="card"><div class="kpi-title">مجموع درآمد</div><div class="kpi-val text-success" id="kpiInc">0</div></div>
+      <div class="card"><div class="kpi-title">مجموع درآمد (فیلترشده)</div><div class="kpi-val text-success" id="kpiInc">0</div></div>
       <div class="card"><div class="kpi-title">مجموع هزینه (+کارمزد)</div><div class="kpi-val text-danger" id="kpiExp">0</div></div>
     </div>
     <div class="row-between" style="margin-bottom:10px;">
-      <button class="btn btn-primary" onclick="openTxModal()">➕ تراکنش جدید</button>
-      <button class="btn btn-outline btn-sm" onclick="checkOfflineSms(true)">📩 بررسی پیامک‌ها</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openTxModal()">➕ تراکنش جدید</button>
+        <button class="btn btn-outline btn-sm" onclick="openCatModal()">🏷️ دسته‌بندی‌ها</button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="checkOfflineSms(true)">📩 پیامک‌ها</button>
     </div>
+
     <div class="filters">
       <select id="fTxType" onchange="renderTx()">
         <option value="all">همه نوع‌ها</option>
@@ -122,7 +126,16 @@
         <option value="transfer">انتقال</option>
       </select>
       <select id="fTxAcc" onchange="renderTx()"></select>
-      <input type="text" id="fTxQ" placeholder="جستجو..." oninput="renderTx()">
+      <select id="fTxSort" onchange="renderTx()">
+        <option value="desc">جدیدترین تاریخ</option>
+        <option value="asc">قدیمی‌ترین تاریخ</option>
+        <option value="amt_desc">بیشترین مبلغ</option>
+      </select>
+    </div>
+    <div class="filters">
+      <input type="text" id="fTxFrom" placeholder="از تاریخ (مثلاً 1405/09/01)" oninput="renderTx()">
+      <input type="text" id="fTxTo" placeholder="تا تاریخ (مثلاً 1405/09/30)" oninput="renderTx()">
+      <input type="text" id="fTxQ" placeholder="جستجو در دسته/توضیح..." oninput="renderTx()">
     </div>
     <div class="card" id="txList"></div>
   </section>
@@ -189,6 +202,21 @@
   <button onclick="goTab('extra', this)"><span>🧾</span>چک/اشخاص</button>
   <button onclick="goTab('backup', this)"><span>💾</span>بکاپ</button>
 </nav>
+
+<!-- مودال مدیریت دسته‌بندی‌های هزینه -->
+<div class="modal-bg" id="catModal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong>🏷️ مدیریت دسته‌بندی‌های هزینه</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('catModal')">✖</button>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:10px;">
+      <input type="text" id="newCatInput" placeholder="نام دسته‌بندی جدید..." style="margin:0;">
+      <button class="btn btn-primary" onclick="addCat()">افزودن</button>
+    </div>
+    <div id="catList"></div>
+  </div>
+</div>
 
 <!-- مودال تراکنش -->
 <div class="modal-bg" id="txModal">
@@ -307,7 +335,7 @@
 
 <script>
 const DB_KEY = 'hesabbaz_offline_db_v1';
-const EXP_CATS = ['خوراک و سوپرمارکت','مسکن و اجاره','خودرو و رفت‌وآمد','قبوض و اینترنت','خرید و پوشاک','درمان','تفریح','اقساط و وام','انتقال به دیگران','سایر هزینه‌ها'];
+const DEFAULT_EXP_CATS = ['خوراک و سوپرمارکت','مسکن و اجاره','خودرو و رفت‌وآمد','قبوض و اینترنت','خرید و پوشاک','درمان','تفریح','اقساط و وام','انتقال به دیگران','سایر هزینه‌ها'];
 const INC_CATS = ['حقوق','پروژه و فریلنس','سود و سرمایه‌گذاری','سایر درآمدها'];
 
 let db = loadDB();
@@ -316,9 +344,13 @@ let unit = localStorage.getItem('hb_unit') || 'toman';
 function loadDB() {
   try {
     const raw = localStorage.getItem(DB_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.expCats) || !parsed.expCats.length) parsed.expCats = [...DEFAULT_EXP_CATS];
+      return parsed;
+    }
   } catch (e) {}
-  return { accounts: [], transactions: [], loans: [], checks: [], people: [] };
+  return { accounts: [], transactions: [], loans: [], checks: [], people: [], expCats: [...DEFAULT_EXP_CATS] };
 }
 
 function saveDB() {
@@ -339,10 +371,19 @@ function fmtMoney(rial) {
   return val.toLocaleString('fa-IR') + (unit === 'toman' ? ' تومان' : ' ریال');
 }
 
+function normDate(str) {
+  const clean = String(str || '')
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .trim();
+  const m = clean.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+  if (!m) return clean;
+  return m[1] + '/' + m[2].padStart(2, '0') + '/' + m[3].padStart(2, '0');
+}
+
 function todayStr() {
   try {
-    const p = new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
-    return p;
+    return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()));
   } catch (e) { return '1405/09/14'; }
 }
 
@@ -370,6 +411,58 @@ function goTab(name, btn) {
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ========== مدیریت دسته‌بندی‌های هزینه ==========
+function openCatModal() {
+  renderCatList();
+  openModal('catModal');
+}
+
+function renderCatList() {
+  const el = document.getElementById('catList');
+  el.innerHTML = db.expCats.map((c, idx) => `
+    <div class="list-item">
+      <strong>${c}</strong>
+      <div style="display:flex; gap:4px;">
+        <button class="btn btn-sm btn-outline" onclick="editCat(${idx})">✏️</button>
+        <button class="btn btn-sm btn-outline" onclick="delCat(${idx})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCat() {
+  const inp = document.getElementById('newCatInput');
+  const val = inp.value.trim();
+  if (!val) return toast('نام دسته‌بندی را وارد کنید');
+  if (db.expCats.includes(val)) return toast('این دسته‌بندی از قبل وجود دارد');
+  db.expCats.push(val);
+  inp.value = '';
+  saveDB();
+  renderCatList();
+  toast('دسته‌بندی اضافه شد');
+}
+
+function editCat(idx) {
+  const oldName = db.expCats[idx];
+  const newName = prompt('نام جدید دسته‌بندی:', oldName);
+  if (!newName || !newName.trim() || newName.trim() === oldName) return;
+  const clean = newName.trim();
+  db.expCats[idx] = clean;
+  db.transactions.forEach(t => { if (t.type === 'expense' && t.category === oldName) t.category = clean; });
+  saveDB();
+  renderCatList();
+  toast('دسته‌بندی ویرایش شد');
+}
+
+function delCat(idx) {
+  if (db.expCats.length <= 1) return toast('حداقل یک دسته‌بندی باید باقی بماند');
+  if (!confirm(`دسته‌بندی «${db.expCats[idx]}» حذف شود؟`)) return;
+  db.expCats.splice(idx, 1);
+  saveDB();
+  renderCatList();
+  toast('دسته‌بندی حذف شد');
+}
 
 // ========== حساب‌ها ==========
 function calcBalance(acc) {
@@ -480,7 +573,7 @@ function onTxTypeChange() {
   const tp = document.getElementById('txType').value;
   const cat = document.getElementById('txCat');
   if (tp === 'income') cat.innerHTML = INC_CATS.map(c => `<option>${c}</option>`).join('');
-  else if (tp === 'expense') cat.innerHTML = EXP_CATS.map(c => `<option>${c}</option>`).join('');
+  else if (tp === 'expense') cat.innerHTML = db.expCats.map(c => `<option>${c}</option>`).join('');
   else cat.innerHTML = '<option>انتقال بین حساب</option>';
   document.getElementById('txToWrap').style.display = tp === 'transfer' ? 'block' : 'none';
   document.getElementById('txFeeWrap').style.display = tp === 'income' ? 'none' : 'block';
@@ -494,7 +587,13 @@ function openTxModal(id) {
   document.getElementById('txSmsBox').value = '';
   document.getElementById('txType').value = t.type || 'expense';
   onTxTypeChange();
-  if (t.category) document.getElementById('txCat').value = t.category;
+  if (t.category) {
+    const sel = document.getElementById('txCat');
+    if (![...sel.options].some(o => o.value === t.category)) {
+      sel.innerHTML += `<option>${t.category}</option>`;
+    }
+    sel.value = t.category;
+  }
   document.getElementById('txAmt').value = t.amount || '';
   document.getElementById('txFee').value = t.fee || 0;
   if (t.fromAcc) document.getElementById('txFrom').value = t.fromAcc;
@@ -516,7 +615,7 @@ function saveTx() {
     fee: tp === 'income' ? 0 : (Number(document.getElementById('txFee').value) || 0),
     fromAcc: document.getElementById('txFrom').value,
     toAcc: tp === 'transfer' ? document.getElementById('txTo').value : '',
-    date: document.getElementById('txDate').value.trim() || todayStr(),
+    date: normDate(document.getElementById('txDate').value) || todayStr(),
     notes: document.getElementById('txNote').value.trim()
   };
   const idx = db.transactions.findIndex(x => x.id === id);
@@ -537,13 +636,26 @@ function renderTx() {
   const ft = document.getElementById('fTxType').value;
   const fa = document.getElementById('fTxAcc').value;
   const fq = document.getElementById('fTxQ').value.trim().toLowerCase();
+  const fFrom = normDate(document.getElementById('fTxFrom').value);
+  const fTo = normDate(document.getElementById('fTxTo').value);
+  const fSort = document.getElementById('fTxSort').value;
 
   let inc = 0, exp = 0;
   const list = db.transactions.filter(t => {
     if (ft !== 'all' && t.type !== ft) return false;
     if (fa !== 'all' && t.fromAcc !== fa && t.toAcc !== fa) return false;
     if (fq && !(t.category + ' ' + t.notes).toLowerCase().includes(fq)) return false;
+    const d = normDate(t.date);
+    if (fFrom.length === 10 && d < fFrom) return false;
+    if (fTo.length === 10 && d > fTo) return false;
     return true;
+  });
+
+  list.sort((a, b) => {
+    const da = normDate(a.date), dbDate = normDate(b.date);
+    if (fSort === 'asc') return da.localeCompare(dbDate);
+    if (fSort === 'amt_desc') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+    return dbDate.localeCompare(da);
   });
 
   list.forEach(t => {
@@ -557,7 +669,7 @@ function renderTx() {
 
   const el = document.getElementById('txList');
   if (!list.length) {
-    el.innerHTML = '<div class="text-muted" style="text-align:center; padding:16px;">تراکنشی ثبت نشده است.</div>';
+    el.innerHTML = '<div class="text-muted" style="text-align:center; padding:16px;">تراکنشی در این فیلتر یافت نشد.</div>';
     return;
   }
   el.innerHTML = list.map(t => {
@@ -583,7 +695,7 @@ function renderTx() {
   }).join('');
 }
 
-// ========== پارسر پیامک بانکی (دستی و خودکار اندروید) ==========
+// ========== پارسر پیامک بانکی ==========
 function parseBankSmsCore(rawText, sender) {
   const text = String(rawText || '')
     .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
@@ -631,9 +743,10 @@ function parseBankSmsCore(rawText, sender) {
   });
   if (matched) fromAcc = matched.id;
 
+  const fallbackExp = db.expCats[db.expCats.length - 1] || 'سایر هزینه‌ها';
   return {
     type, amount, fee, date, fromAcc,
-    category: type === 'income' ? 'سایر درآمدها' : 'سایر هزینه‌ها',
+    category: type === 'income' ? 'سایر درآمدها' : fallbackExp,
     notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 70)
   };
 }
@@ -774,7 +887,7 @@ function renderExtra() {
 
 // ========== بکاپ و بازیابی ==========
 function exportBackupJSON() {
-  const fileName = 'hesabbaz-backup-' + todayStr().replace(/\//g, '-') + '.json';
+  const fileName = 'esipay-backup-' + todayStr().replace(/\//g, '-') + '.json';
   const jsonStr = JSON.stringify(db, null, 2);
   if (window.AndroidBridge && window.AndroidBridge.saveBackupToDownloads) {
     window.AndroidBridge.saveBackupToDownloads(fileName, jsonStr);
@@ -794,6 +907,7 @@ function importBackupJSON(input) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed.accounts || !parsed.transactions) throw new Error('فرمت نامعتبر');
+      if (!Array.isArray(parsed.expCats) || !parsed.expCats.length) parsed.expCats = [...DEFAULT_EXP_CATS];
       if (confirm('کل اطلاعات فعلی با این فایل بکاپ جایگزین شود؟')) {
         db = parsed;
         saveDB();
@@ -811,7 +925,7 @@ function exportTxCSV() {
   const rows = [['تاریخ','نوع','دسته‌بندی','مبلغ(ریال)','کارمزد(ریال)','حساب مبدأ','حساب مقصد','توضیحات']];
   db.transactions.forEach(t => rows.push([t.date, t.type, t.category, t.amount, t.fee||0, getAccName(t.fromAcc), getAccName(t.toAcc), t.notes||'']));
   const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const fileName = 'hesabbaz-tx-' + todayStr().replace(/\//g, '-') + '.csv';
+  const fileName = 'esipay-tx-' + todayStr().replace(/\//g, '-') + '.csv';
   if (window.AndroidBridge && window.AndroidBridge.saveBackupToDownloads) {
     window.AndroidBridge.saveBackupToDownloads(fileName, csv);
   } else {
@@ -823,13 +937,12 @@ function exportTxCSV() {
 
 function clearAllData() {
   if (!confirm('آیا از پاک کردن کامل همه اطلاعات مطمئن هستید؟')) return;
-  db = { accounts: [], transactions: [], loans: [], checks: [], people: [] };
+  db = { accounts: [], transactions: [], loans: [], checks: [], people: [], expCats: [...DEFAULT_EXP_CATS] };
   saveDB(); toast('همه اطلاعات پاک شد');
 }
 
 function renderAll() { renderTx(); renderAcc(); renderLoans(); renderExtra(); }
 
-// اجرای اولیه
 (function init() {
   if (localStorage.getItem('hb_theme') === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
