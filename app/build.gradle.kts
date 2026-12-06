@@ -4,17 +4,26 @@ plugins {
 }
 
 android {
-    namespace = "com.hesabbaz.app"
-    compileSdk = 34
+        namespace = "com.esipay.app"
+        compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.hesabbaz.app"
+        applicationId = "com.esipay.app"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
     }
 
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+    
     buildTypes {
         release {
             isMinifyEnabled = false
