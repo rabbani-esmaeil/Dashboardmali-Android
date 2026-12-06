@@ -7,8 +7,8 @@
         android:shortcutShortLabel="@string/quick_add_short"
         android:shortcutLongLabel="@string/quick_add_long">
         <intent
-            android:action="com.hesabbaz.app.QUICK_ADD"
-            android:targetPackage="com.hesabbaz.app"
-            android:targetClass="com.hesabbaz.app.MainActivity" />
+            android:action="com.esipay.app.QUICK_ADD"
+            android:targetPackage="com.esipay.app"
+            android:targetClass="com.esipay.app.MainActivity" />
     </shortcut>
 </shortcuts>
