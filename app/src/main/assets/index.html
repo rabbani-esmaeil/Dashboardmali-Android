@@ -69,7 +69,6 @@
   .text-muted { color: var(--muted); font-size: 11.5px; }
   .row-between { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-  /* تب‌های داخلی تراکنش (هزینه / درآمد / همه) */
   .seg-tabs {
     display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 6px;
     background: var(--card); padding: 5px; border-radius: 14px; border: 1px solid var(--border);
@@ -109,7 +108,6 @@
   }
   .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  /* انتخاب چندتایی زیرمجموعه‌ها */
   .sub-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
   .sub-opt {
     padding: 6px 11px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg);
@@ -122,7 +120,6 @@
   .filters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 7px; }
   .filters > * { margin: 0; }
 
-  /* کارت زنده تراکنش */
   .tx-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 15px;
     padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow);
@@ -140,7 +137,7 @@
   .tx-info { flex: 1; min-width: 0; }
   .tx-title { font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
-  .tx-note { font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 205px; }
+  .tx-acc { font-size: 11.5px; color: var(--text); opacity: 0.82; margin-top: 3px; font-weight: 600; }
   .tx-right { text-align: left; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   .tx-amt { font-weight: 800; font-size: 14px; white-space: nowrap; padding: 3px 8px; border-radius: 8px; }
   .tx-amt.exp-pill { background: var(--danger-soft); color: var(--danger); }
@@ -233,7 +230,6 @@
       </div>
     </div>
 
-    <!-- دو تب داخلی هزینه و درآمد + همه -->
     <div class="seg-tabs">
       <button class="seg-btn active-exp" id="tabBtnExp" onclick="setTxTab('expense')">💸 هزینه‌ها</button>
       <button class="seg-btn" id="tabBtnInc" onclick="setTxTab('income')">💰 درآمدها</button>
@@ -476,7 +472,12 @@
     <div id="txFeeWrap"><label>کارمزد بانکی (ریال):</label><input type="number" id="txFee" value="0" min="0"></div>
     <label>حساب مبدأ:</label><select id="txFrom"></select>
     <div id="txToWrap" style="display:none;"><label>حساب مقصد:</label><select id="txTo"></select></div>
-    <label>تاریخ (مثلاً 1405/09/14):</label><input type="text" id="txDate">
+
+    <div class="filters">
+      <div><label>تاریخ (1405/09/14):</label><input type="text" id="txDate"></div>
+      <div><label>ساعت (مثلاً 16:44):</label><input type="text" id="txTime" placeholder="16:44"></div>
+    </div>
+
     <label>تگ‌ها (مثلاً #سفر #ضروری):</label><input type="text" id="txTags">
     <label>توضیحات:</label><input type="text" id="txNote">
     <label>📷 پیوست عکس رسید (اختیاری):</label>
@@ -561,21 +562,18 @@
   <div class="modal-box">
     <div class="row-between" style="margin-bottom:10px;">
       <strong>✏️ ویرایش کامل وام و اقساط</strong>
-      <button class="btn btn-sm btn-outline" onclick="closeModal('loanEditModal')">✖</button>
+      <button class="btn btn-sm btn-outline" onclick="closeLoanEditModal()">✖</button>
     </div>
     <input type="hidden" id="editLoanId">
     <label>نام وام:</label>
     <input type="text" id="editLoanName">
 
     <div class="filters">
-      <div><label>روز سررسید در ماه:</label><input type="number" id="editLoanDay" min="1" max="31"></div>
-      <div><label>تعداد اقساط باقیمانده:</label><input type="number" id="editLoanRemCount" min="0"></div>
+      <div><label>روز سررسید در ماه:</label><input type="number" id="editLoanDay" min="1" max="31" oninput="applyBulkLoanSettings(true)"></div>
+      <div><label>تعداد اقساط باقیمانده:</label><input type="number" id="editLoanRemCount" min="0" oninput="applyBulkLoanSettings(true)"></div>
     </div>
     <label>مبلغ پایه اقساط باقیمانده (ریال):</label>
-    <div style="display:flex; gap:6px; margin-bottom:10px;">
-      <input type="number" id="editLoanBaseAmt" style="margin:0;">
-      <button class="btn btn-sm btn-outline" onclick="applyBulkLoanSettings()">اعمال روی باقیمانده‌ها</button>
-    </div>
+    <input type="number" id="editLoanBaseAmt" oninput="applyBulkLoanSettings(true)">
 
     <label>لیست تکی اقساط (تاریخ | مبلغ | پرداخت | حذف):</label>
     <div id="editLoanScheduleList" style="max-height:38vh; overflow-y:auto; margin:6px 0 12px;"></div>
@@ -673,11 +671,17 @@ let catMgrTab = 'expense';
 let selectedSubs = [];
 let tempReceiptData = '';
 let editingLoanSchedule = [];
+let returnToManageLoans = false;
 
 function toFaDigits(str) { return String(str || '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+function toEnDigits(str) {
+  return String(str || '')
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
 
 function normDate(str) {
-  const clean = String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  const clean = toEnDigits(str).trim();
   const gmt = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(14\d{2})\b/i);
   if (gmt) {
     const mm = EN_MONTHS[gmt[1].charAt(0).toUpperCase() + gmt[1].slice(1,3).toLowerCase()] || '01';
@@ -692,6 +696,24 @@ function fmtDateFa(str) {
   const m = d.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
   if (!m) return toFaDigits(d);
   return `${toFaDigits(parseInt(m[3], 10))} ${FA_MONTHS[parseInt(m[2], 10)] || m[2]} ${toFaDigits(m[1])}`;
+}
+
+function nowTimeStr() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+}
+
+function normTime(str) {
+  const m = toEnDigits(str).match(/(\d{1,2}):(\d{2})/);
+  if (!m) return '';
+  const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if (hh > 23 || mm > 59) return '';
+  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+
+function getTxTimeFa(t) {
+  const raw = normTime(t.time) || normTime(t.notes);
+  return raw ? toFaDigits(raw) : '';
 }
 
 function getCatIcon(cat, type) {
@@ -791,6 +813,10 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 // دکمه Back اندروید
 window.handleAndroidBack = function() {
+  if (document.getElementById('loanEditModal').classList.contains('open')) {
+    closeLoanEditModal();
+    return;
+  }
   const openModals = document.querySelectorAll('.modal-bg.open');
   if (openModals.length > 0) { openModals.forEach(m => m.classList.remove('open')); return; }
   if (!document.getElementById('sec-tx').classList.contains('active')) {
@@ -803,7 +829,6 @@ function confirmExitApp() {
   if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp();
 }
 
-// تب داخلی هزینه / درآمد / همه
 function setTxTab(tab) {
   activeTxTab = tab;
   document.getElementById('tabBtnExp').className = 'seg-btn' + (tab === 'expense' ? ' active-exp' : '');
@@ -830,7 +855,7 @@ function setQuickRange(mode, btn) {
   renderTx();
 }
 
-// ========== مدیریت دسته‌بندی‌ها و زیرمجموعه‌ها ==========
+// مدیریت دسته‌بندی‌ها
 function openCatModal() { switchCatMgrTab('expense'); openModal('catModal'); }
 function switchCatMgrTab(t) {
   catMgrTab = t;
@@ -867,11 +892,8 @@ function renderCatList() {
 }
 function addMainCat() {
   const v = document.getElementById('newCatInput').value.trim(); if (!v) return;
-  if (catMgrTab === 'income') {
-    if (!db.incCats.includes(v)) db.incCats.push(v);
-  } else {
-    if (!db.expTree.some(x => x.name === v)) db.expTree.push({ name: v, subs: [] });
-  }
+  if (catMgrTab === 'income') { if (!db.incCats.includes(v)) db.incCats.push(v); }
+  else { if (!db.expTree.some(x => x.name === v)) db.expTree.push({ name: v, subs: [] }); }
   document.getElementById('newCatInput').value = ''; saveDB(); renderCatList();
 }
 function editExpCat(i) {
@@ -967,7 +989,7 @@ function renderAcc() {
   document.getElementById('kpiTotalBal').innerText = fmtMoney(total);
 }
 
-// تراکنش‌ها و انتخاب چندتایی زیرمجموعه
+// تراکنش‌ها
 function fillAccSelects() {
   const opts = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   document.getElementById('txFrom').innerHTML = opts || '<option value="">ابتدا حساب بسازید</option>';
@@ -1038,6 +1060,7 @@ window.openTxModal = function(id) {
   if (t.fromAcc) document.getElementById('txFrom').value = t.fromAcc;
   if (t.toAcc) document.getElementById('txTo').value = t.toAcc;
   document.getElementById('txDate').value = t.date ? normDate(t.date) : todayStr();
+  document.getElementById('txTime').value = normTime(t.time) || normTime(t.notes) || nowTimeStr();
   document.getElementById('txTags').value = (t.tags || []).join(' ');
   document.getElementById('txNote').value = t.notes || '';
   tempReceiptData = t.receipt || '';
@@ -1055,6 +1078,7 @@ function saveTx() {
     amount: amt, fee: tp === 'income' ? 0 : (Number(document.getElementById('txFee').value) || 0),
     fromAcc: document.getElementById('txFrom').value, toAcc: tp === 'transfer' ? document.getElementById('txTo').value : '',
     date: normDate(document.getElementById('txDate').value) || todayStr(),
+    time: normTime(document.getElementById('txTime').value) || nowTimeStr(),
     tags, notes: document.getElementById('txNote').value.trim(), receipt: tempReceiptData
   };
   const idx = db.transactions.findIndex(x => x.id === id);
@@ -1096,7 +1120,8 @@ function renderTx() {
 
   const list = baseFiltered.filter(t => activeTxTab === 'all' ? true : t.type === activeTxTab);
   list.sort((a, b) => {
-    const da = normDate(a.date), dbD = normDate(b.date);
+    const da = normDate(a.date) + ' ' + (normTime(a.time) || normTime(a.notes) || '00:00');
+    const dbD = normDate(b.date) + ' ' + (normTime(b.time) || normTime(b.notes) || '00:00');
     if (fSort === 'asc') return da.localeCompare(dbD);
     if (fSort === 'amt_desc') return (Number(b.amount)||0) - (Number(a.amount)||0);
     return dbD.localeCompare(da);
@@ -1109,14 +1134,15 @@ function renderTx() {
     const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '');
     const subsHtml = (t.subCategories||[]).map(s => `<span class="sub-pill">${s}</span>`).join('');
     const tagsHtml = (t.tags||[]).map(g => `<span class="tag-chip">${g}</span>`).join('');
+    const timeFa = getTxTimeFa(t);
     return `<div class="tx-card type-${t.type}">
       <div class="tx-left">
         <div class="tx-avatar" style="background:${av.bg};">${av.icon}</div>
         <div class="tx-info">
           <div class="tx-title">${t.category} ${tagsHtml}</div>
           ${subsHtml ? `<div style="margin-top:3px;">${subsHtml}</div>` : ''}
-          <div class="tx-meta">${fmtDateFa(t.date)} • ${accTxt}</div>
-          ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
+          <div class="tx-meta">${fmtDateFa(t.date)}${timeFa ? ` • ${timeFa}` : ''}</div>
+          <div class="tx-acc">🏦 ${accTxt}</div>
         </div>
       </div>
       <div class="tx-right">
@@ -1134,7 +1160,7 @@ function renderTx() {
 
 // پارسر پیامک
 function parseBankSmsCore(rawText, sender) {
-  const text = String(rawText || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+  const text = toEnDigits(rawText).replace(/ي/g, 'ی').replace(/ك/g, 'ک');
   const isInc = /(واریز|بستانکار|افزایش|سود|بازگشت وجه|\+\s*[\d,]+)/.test(text);
   const isExp = /(برداشت|بدهکار|خرید|پرداخت|کسر|انتقال وجه|کارت به کارت|-\s*[\d,]+)/.test(text);
   let type = 'expense';
@@ -1155,6 +1181,8 @@ function parseBankSmsCore(rawText, sender) {
   let date = todayStr(); const dm = text.match(/(140\d|0\d)\/(\d{1,2})\/(\d{1,2})/);
   if (dm) date = (dm[1].length === 2 ? '14' + dm[1] : dm[1]) + '/' + dm[2].padStart(2,'0') + '/' + dm[3].padStart(2,'0');
 
+  const time = normTime(text) || nowTimeStr();
+
   let fromAcc = db.accounts.length ? db.accounts[0].id : '';
   const matched = db.accounts.find(a => {
     const c4 = (a.card || '').replace(/\D/g, '').slice(-4), n4 = (a.num || '').replace(/\D/g, '').slice(-4);
@@ -1165,7 +1193,7 @@ function parseBankSmsCore(rawText, sender) {
 
   let cat = type === 'income' ? (db.incCats[0] || 'حقوق') : (db.expTree[0]?.name || 'خونه');
   if (type === 'expense') { const rule = db.smsRules.find(r => text.includes(r.key)); if (rule) cat = rule.cat; }
-  return { type, amount, fee, date, fromAcc, toAcc: '', category: cat, subCategories: [], tags: [], notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 65) };
+  return { type, amount, fee, date, time, fromAcc, toAcc: '', category: cat, subCategories: [], tags: [], notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 65) };
 }
 function parseSmsToForm(val) {
   if (!val || val.length < 10) return;
@@ -1173,7 +1201,7 @@ function parseSmsToForm(val) {
   document.getElementById('txType').value = p.type; onTxTypeChange();
   document.getElementById('txCat').value = p.category; renderSubPicker();
   document.getElementById('txAmt').value = p.amount; document.getElementById('txFee').value = p.fee;
-  document.getElementById('txDate').value = p.date;
+  document.getElementById('txDate').value = p.date; document.getElementById('txTime').value = p.time;
   if (p.fromAcc) document.getElementById('txFrom').value = p.fromAcc;
   document.getElementById('txNote').value = p.notes;
 }
@@ -1268,7 +1296,7 @@ function renderStats() {
     <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">تگی ثبت نشده است.</div>';
 }
 
-// ========== مدیریت پیشرفته وام‌ها و اقساط ==========
+// مدیریت پیشرفته وام‌ها و اقساط
 function ensureLoanSchedule(l) {
   if (Array.isArray(l.schedule) && l.schedule.length) return l.schedule;
   const sch = [];
@@ -1296,7 +1324,7 @@ function saveLoan() {
 function openManageLoansModal() {
   document.getElementById('manageLoansList').innerHTML = db.loans.length ? db.loans.map(l => {
     const sch = ensureLoanSchedule(l), paidC = sch.filter(x => x.paid).length, remC = sch.length - paidC;
-    return `<div class="card" style="padding:10px; margin-bottom:8px; cursor:pointer;" onclick="closeModal('manageLoansModal'); openEditLoan('${l.id}')">
+    return `<div class="card" style="padding:10px; margin-bottom:8px; cursor:pointer;" onclick="closeModal('manageLoansModal'); openEditLoan('${l.id}', true)">
       <div class="row-between">
         <strong>📅 ${l.name}</strong>
         <span class="badge bg-info">${toFaDigits(remC)} قسط باقیمانده</span>
@@ -1306,8 +1334,9 @@ function openManageLoansModal() {
   }).join('') : '<div class="text-muted" style="text-align:center;">هنوز وامی ثبت نشده است.</div>';
   openModal('manageLoansModal');
 }
-function openEditLoan(loanId) {
+function openEditLoan(loanId, fromManage = false) {
   const l = db.loans.find(x => x.id === loanId); if (!l) return;
+  returnToManageLoans = fromManage;
   editingLoanSchedule = JSON.parse(JSON.stringify(ensureLoanSchedule(l)));
   document.getElementById('editLoanId').value = l.id;
   document.getElementById('editLoanName').value = l.name;
@@ -1317,20 +1346,35 @@ function openEditLoan(loanId) {
   renderEditLoanSchedule();
   openModal('loanEditModal');
 }
+function closeLoanEditModal() {
+  closeModal('loanEditModal');
+  if (returnToManageLoans) {
+    returnToManageLoans = false;
+    openManageLoansModal();
+  }
+}
 function renderEditLoanSchedule() {
   document.getElementById('editLoanScheduleList').innerHTML = editingLoanSchedule.map((inst, i) => `
     <div style="display:grid; grid-template-columns: 28px 1fr 1fr 24px 28px; gap:4px; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border);">
       <span class="text-muted">#${toFaDigits(i+1)}</span>
       <input type="text" value="${inst.date}" onchange="editingLoanSchedule[${i}].date=normDate(this.value)" style="margin:0; padding:5px; font-size:12px;">
       <input type="number" value="${inst.amount}" onchange="editingLoanSchedule[${i}].amount=Number(this.value)||0" style="margin:0; padding:5px; font-size:12px;">
-      <input type="checkbox" ${inst.paid ? 'checked' : ''} onchange="editingLoanSchedule[${i}].paid=this.checked" style="width:18px; height:18px; margin:0;">
+      <input type="checkbox" ${inst.paid ? 'checked' : ''} onchange="editingLoanSchedule[${i}].paid=this.checked; document.getElementById('editLoanRemCount').value=editingLoanSchedule.filter(x=>!x.paid).length;" style="width:18px; height:18px; margin:0;">
       <button class="btn btn-icon" style="width:26px;height:26px;" onclick="removeSingleInst(${i})">🗑️</button>
     </div>`).join('');
 }
-function removeSingleInst(i) { editingLoanSchedule.splice(i, 1); renderEditLoanSchedule(); }
-function applyBulkLoanSettings() {
-  const newDay = Math.min(31, Math.max(1, Number(document.getElementById('editLoanDay').value) || 1));
-  const targetRem = Math.max(0, Number(document.getElementById('editLoanRemCount').value) || 0);
+function removeSingleInst(i) {
+  editingLoanSchedule.splice(i, 1);
+  document.getElementById('editLoanRemCount').value = editingLoanSchedule.filter(x => !x.paid).length;
+  renderEditLoanSchedule();
+}
+function applyBulkLoanSettings(silent = false) {
+  const dayVal = document.getElementById('editLoanDay').value;
+  const remVal = document.getElementById('editLoanRemCount').value;
+  if (dayVal === '' || remVal === '') return;
+
+  const newDay = Math.min(31, Math.max(1, Number(dayVal) || 1));
+  const targetRem = Math.min(120, Math.max(0, Number(remVal) || 0));
   const baseAmt = Number(document.getElementById('editLoanBaseAmt').value) || 0;
   const paidList = editingLoanSchedule.filter(x => x.paid);
   let unpaidList = editingLoanSchedule.filter(x => !x.paid);
@@ -1352,7 +1396,7 @@ function applyBulkLoanSettings() {
   });
   editingLoanSchedule = [...paidList, ...unpaidList].map((x, idx) => ({ ...x, num: idx + 1 }));
   renderEditLoanSchedule();
-  toast('روی اقساط باقیمانده اعمال شد');
+  if (!silent) toast('روی اقساط باقیمانده اعمال شد');
 }
 function saveLoanEdits() {
   const id = document.getElementById('editLoanId').value;
@@ -1363,13 +1407,17 @@ function saveLoanEdits() {
   l.schedule = editingLoanSchedule.map((x, idx) => ({ ...x, num: idx + 1 }));
   l.total = l.schedule.length;
   l.paid = l.schedule.filter(x => x.paid).length;
-  closeModal('loanEditModal'); saveDB(); toast('تغییرات وام ذخیره شد');
+  saveDB();
+  toast('تغییرات وام ذخیره شد');
+  closeLoanEditModal();
 }
 function delLoanFromEdit() {
   const id = document.getElementById('editLoanId').value;
   if (!confirm('کل این وام و اقساطش حذف شود؟')) return;
   db.loans = db.loans.filter(x => x.id !== id);
-  closeModal('loanEditModal'); saveDB(); toast('وام حذف شد');
+  saveDB();
+  toast('وام حذف شد');
+  closeLoanEditModal();
 }
 function toggleInstPaid(loanId, instIdx) {
   const l = db.loans.find(x => x.id === loanId); if (!l) return;
@@ -1379,7 +1427,7 @@ function toggleInstPaid(loanId, instIdx) {
     db.transactions.unshift({
       id: 'TX' + Date.now(), type: 'expense', category: 'پرداخت بدهی', subCategories: ['پرداخت قسط'],
       amount: inst.amount, fee: 0, fromAcc: db.accounts[0].id, toAcc: '',
-      date: todayStr(), tags: ['#قسط'], notes: `قسط ${inst.num} - ${l.name}`
+      date: todayStr(), time: nowTimeStr(), tags: ['#قسط'], notes: `قسط ${inst.num} - ${l.name}`
     });
   }
   saveDB();
@@ -1427,7 +1475,7 @@ function renderLoans() {
         </div>
         <div style="display:flex; gap:4px; align-items:center;">
           <button class="btn btn-sm ${r.inst.paid ? 'btn-success' : 'btn-outline'}" onclick="toggleInstPaid('${r.loan.id}', ${r.idx})">${r.inst.paid ? '✅ پرداخت شد' : 'پرداخت'}</button>
-          <button class="btn btn-icon" onclick="openEditLoan('${r.loan.id}')">✏️</button>
+          <button class="btn btn-icon" onclick="openEditLoan('${r.loan.id}', false)">✏️</button>
         </div>
       </div>
     </div>`).join('') : '<div class="card text-muted" style="text-align:center;">موردی یافت نشد.</div>';
@@ -1454,7 +1502,7 @@ function saveRecur() {
 }
 function applyRecur(id) {
   const r = db.recurring.find(x => x.id === id); if (!r) return;
-  db.transactions.unshift({ id:'TX'+Date.now(), type:'expense', category:'خونه', subCategories:[], amount:r.amount, fee:0, fromAcc:db.accounts[0]?.id||'', toAcc:'', date:todayStr(), tags:['#ثابت'], notes:r.title });
+  db.transactions.unshift({ id:'TX'+Date.now(), type:'expense', category:'خونه', subCategories:[], amount:r.amount, fee:0, fromAcc:db.accounts[0]?.id||'', toAcc:'', date:todayStr(), time:nowTimeStr(), tags:['#ثابت'], notes:r.title });
   saveDB(); toast('ثبت شد');
 }
 function delRecur(id) { db.recurring = db.recurring.filter(x => x.id !== id); saveDB(); }
@@ -1523,7 +1571,7 @@ function importBackupJSON(input) {
       const p = JSON.parse(e.target.result);
       if (!p.accounts || !p.transactions) throw 0;
       if (confirm('کل اطلاعات با این بکاپ جایگزین شود؟')) {
-        p.transactions.forEach(t => { t.date = normDate(t.date); });
+        p.transactions.forEach(t => { t.date = normDate(t.date); if (!t.time) t.time = normTime(t.notes); });
         db = { ...loadDB(), ...p }; saveDB(); toast('بکاپ بازیابی شد');
       }
     } catch { toast('فایل نامعتبر است'); }
@@ -1532,8 +1580,8 @@ function importBackupJSON(input) {
   r.readAsText(file);
 }
 function exportTxCSV() {
-  const rows = [['تاریخ','نوع','دسته‌بندی','زیرمجموعه‌ها','مبلغ(ریال)','کارمزد','حساب مبدأ','تگ‌ها','توضیحات']];
-  db.transactions.forEach(t => rows.push([normDate(t.date), t.type, t.category, (t.subCategories||[]).join('، '), t.amount, t.fee||0, getAccName(t.fromAcc), (t.tags||[]).join(' '), t.notes||'']));
+  const rows = [['تاریخ','ساعت','نوع','دسته‌بندی','زیرمجموعه‌ها','مبلغ(ریال)','کارمزد','حساب مبدأ','تگ‌ها','توضیحات']];
+  db.transactions.forEach(t => rows.push([normDate(t.date), normTime(t.time)||normTime(t.notes)||'', t.type, t.category, (t.subCategories||[]).join('، '), t.amount, t.fee||0, getAccName(t.fromAcc), (t.tags||[]).join(' '), t.notes||'']));
   const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
   const fileName = 'esipay-tx-' + todayStr().replace(/\//g, '-') + '.csv';
   if (window.AndroidBridge && window.AndroidBridge.saveBackupToDownloads) window.AndroidBridge.saveBackupToDownloads(fileName, csv);
