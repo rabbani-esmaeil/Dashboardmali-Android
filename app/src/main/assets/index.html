@@ -6,46 +6,46 @@
 <title>EsiPay</title>
 <style>
   :root {
-    --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-    --border: #e5e9f2; --primary: #1d4ed8; --primary-soft: #eff6ff;
-    --success: #10b981; --success-soft: #ecfdf5;
-    --danger: #ef4444; --danger-soft: #fef2f2;
-    --warn: #f59e0b; --info: #0ea5e9;
-    --grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0d9488 100%);
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+    --border: #e2e8f0; --primary: #2563eb; --primary-soft: #eff6ff;
+    --success: #059669; --success-soft: #ecfdf5;
+    --danger: #e11d48; --danger-soft: #fff1f2;
+    --warn: #d97706; --info: #0284c7;
+    --grad: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0d9488 100%);
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
   }
   [data-theme="dark"] {
     --bg: #0b1120; --card: #162032; --text: #f1f5f9; --muted: #94a3b8;
-    --border: #24324a; --primary: #3b82f6; --primary-soft: rgba(59,130,246,0.15);
-    --success-soft: rgba(16,185,129,0.15); --danger-soft: rgba(239,68,68,0.15);
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    --border: #24324a; --primary: #3b82f6; --primary-soft: rgba(59,130,246,0.16);
+    --success-soft: rgba(16,185,129,0.16); --danger-soft: rgba(244,63,94,0.16);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; font-size: 13.5px; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; font-size: 13.5px; }
 
   header {
-    background: var(--grad); color: #fff; padding: 14px 16px 26px;
-    border-radius: 0 0 24px 24px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+    background: var(--grad); color: #fff; padding: 14px 16px 28px;
+    border-radius: 0 0 26px 26px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
   }
   .hdr-top { display: flex; justify-content: space-between; align-items: center; }
   header h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; }
   .hdr-btns { display: flex; gap: 6px; }
 
   .btn {
-    border: none; border-radius: 10px; padding: 8px 12px; cursor: pointer;
-    font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    border: none; border-radius: 11px; padding: 8px 12px; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     transition: transform 0.1s, opacity 0.15s;
   }
   .btn:active { transform: scale(0.96); }
   .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
-  .btn-glass { background: rgba(255,255,255,0.16); color: #fff; backdrop-filter: blur(6px); }
-  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(29,78,216,0.25); }
+  .btn-glass { background: rgba(255,255,255,0.18); color: #fff; backdrop-filter: blur(6px); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
   .btn-success { background: var(--success); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
-  .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+  .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: 9px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
-  main { padding: 0 12px 12px; max-width: 900px; margin: -16px auto 0; position: relative; z-index: 10; }
+  main { padding: 0 12px 12px; max-width: 900px; margin: -18px auto 0; position: relative; z-index: 10; }
   .section { display: none; }
   .section.active { display: block; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -56,12 +56,10 @@
     padding: 13px; margin-bottom: 11px; box-shadow: var(--shadow);
   }
   .kpi-card { padding: 12px 14px; position: relative; overflow: hidden; }
-  .kpi-card::after {
-    content: ''; position: absolute; right: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px 0 0 4px;
-  }
+  .kpi-card::after { content: ''; position: absolute; right: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 4px 0 0 4px; }
   .kpi-inc::after { background: var(--success); }
   .kpi-exp::after { background: var(--danger); }
-  .kpi-title { font-size: 11.5px; color: var(--muted); }
+  .kpi-title { font-size: 11.5px; color: var(--muted); font-weight: 600; }
   .kpi-val { font-size: 15.5px; font-weight: 800; margin-top: 5px; white-space: nowrap; }
 
   .text-success { color: var(--success); }
@@ -71,11 +69,29 @@
   .text-muted { color: var(--muted); font-size: 11.5px; }
   .row-between { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+  /* تب‌های داخلی تراکنش (هزینه / درآمد / همه) */
+  .seg-tabs {
+    display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 6px;
+    background: var(--card); padding: 5px; border-radius: 14px; border: 1px solid var(--border);
+    margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted); padding: 8px 6px;
+    border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: 0.18s;
+  }
+  .seg-btn.active-exp { background: var(--danger); color: #fff; box-shadow: 0 3px 10px rgba(225,29,72,0.3); }
+  .seg-btn.active-inc { background: var(--success); color: #fff; box-shadow: 0 3px 10px rgba(5,150,105,0.3); }
+  .seg-btn.active-all { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,0.3); }
+
   .badge { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
   .bg-success { background: var(--success-soft); color: var(--success); }
   .bg-danger { background: var(--danger-soft); color: var(--danger); }
   .bg-info { background: var(--primary-soft); color: var(--primary); }
-  .tag-chip { background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 600; }
+  .sub-pill {
+    display: inline-block; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 2px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 600; margin: 2px 0 0 3px;
+  }
+  .tag-chip { background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 700; }
 
   input, select, textarea {
     width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
@@ -89,38 +105,54 @@
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
   .chip {
     background: var(--card); border: 1px solid var(--border); color: var(--muted);
-    padding: 5px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    padding: 5px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
-  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(29,78,216,0.25); }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* انتخاب چندتایی زیرمجموعه‌ها */
+  .sub-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+  .sub-opt {
+    padding: 6px 11px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; transition: 0.15s;
+  }
+  .sub-opt.selected { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
 
   .filter-drawer { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; }
   .filter-drawer.open { display: block; }
   .filters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 7px; }
   .filters > * { margin: 0; }
 
+  /* کارت زنده تراکنش */
   .tx-card {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 0; border-bottom: 1px solid var(--border);
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+    padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    border-right: 4px solid var(--primary);
   }
-  .tx-card:last-child { border-bottom: none; padding-bottom: 2px; }
+  .tx-card.type-expense { border-right-color: var(--danger); }
+  .tx-card.type-income { border-right-color: var(--success); }
+  .tx-card.type-transfer { border-right-color: var(--info); }
   .tx-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
   .tx-avatar {
-    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-    font-size: 18px; flex-shrink: 0;
+    width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
   }
   .tx-info { flex: 1; min-width: 0; }
-  .tx-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-  .tx-note { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
-  .tx-right { text-align: left; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-  .tx-amt { font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .tx-title { font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .tx-note { font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 205px; }
+  .tx-right { text-align: left; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .tx-amt { font-weight: 800; font-size: 14px; white-space: nowrap; padding: 3px 8px; border-radius: 8px; }
+  .tx-amt.exp-pill { background: var(--danger-soft); color: var(--danger); }
+  .tx-amt.inc-pill { background: var(--success-soft); color: var(--success); }
+  .tx-amt.trn-pill { background: var(--primary-soft); color: var(--primary); }
 
   .bank-card {
     background: var(--grad); color: #fff; border-radius: 18px; padding: 16px;
-    margin-bottom: 12px; box-shadow: 0 8px 20px rgba(15,23,42,0.16); position: relative;
+    margin-bottom: 12px; box-shadow: 0 8px 20px rgba(15,23,42,0.16);
   }
   .bank-card .kpi-val { color: #fff; font-size: 19px; margin: 10px 0 6px; }
-  .bank-card .text-muted { color: rgba(255,255,255,0.78); }
+  .bank-card .text-muted { color: rgba(255,255,255,0.8); }
 
   .list-item {
     border-bottom: 1px solid var(--border); padding: 10px 0;
@@ -146,26 +178,26 @@
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
     border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-    padding: 7px 4px 10px; z-index: 60; box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+    padding: 7px 4px 10px; z-index: 60; box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
   }
   nav.bottom-nav button {
-    background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 600;
+    background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700;
     display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 10px; border-radius: 12px;
   }
   nav.bottom-nav button.active { color: var(--primary); background: var(--primary-soft); }
   nav.bottom-nav button span { font-size: 18px; }
 
   .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px);
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62); backdrop-filter: blur(3px);
     z-index: 100; align-items: flex-end; justify-content: center;
   }
   .modal-bg.open { display: flex; }
   .modal-box {
-    background: var(--card); border-radius: 22px 22px 0 0; width: 100%; max-width: 500px;
-    max-height: 88vh; overflow-y: auto; padding: 18px; box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    background: var(--card); border-radius: 22px 22px 0 0; width: 100%; max-width: 520px;
+    max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 -8px 30px rgba(0,0,0,0.22);
   }
   .toast {
-    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
     background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 24px;
     font-size: 12px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
   }
@@ -191,14 +223,21 @@
     <div id="pendingSmsWrap"></div>
 
     <div class="kpi-grid">
+      <div class="card kpi-card kpi-exp">
+        <div class="kpi-title">هزینه + کارمزد دوره</div>
+        <div class="kpi-val text-danger" id="kpiExp">0</div>
+      </div>
       <div class="card kpi-card kpi-inc">
         <div class="kpi-title">درآمد دوره</div>
         <div class="kpi-val text-success" id="kpiInc">0</div>
       </div>
-      <div class="card kpi-card kpi-exp">
-        <div class="kpi-title">هزینه + کارمزد</div>
-        <div class="kpi-val text-danger" id="kpiExp">0</div>
-      </div>
+    </div>
+
+    <!-- دو تب داخلی هزینه و درآمد + همه -->
+    <div class="seg-tabs">
+      <button class="seg-btn active-exp" id="tabBtnExp" onclick="setTxTab('expense')">💸 هزینه‌ها</button>
+      <button class="seg-btn" id="tabBtnInc" onclick="setTxTab('income')">💰 درآمدها</button>
+      <button class="seg-btn" id="tabBtnAll" onclick="setTxTab('all')">🔄 همه</button>
     </div>
 
     <div class="action-bar">
@@ -219,29 +258,21 @@
 
     <div class="filter-drawer" id="filterDrawer">
       <div class="filters">
-        <select id="fTxType" onchange="renderTx()">
-          <option value="all">همه نوع‌ها</option>
-          <option value="expense">فقط هزینه‌ها</option>
-          <option value="income">فقط درآمدها</option>
-          <option value="transfer">انتقال‌ها</option>
-        </select>
         <select id="fTxAcc" onchange="renderTx()"></select>
-      </div>
-      <div class="filters">
-        <input type="text" id="fTxFrom" placeholder="از تاریخ 1405/09/01" oninput="renderTx()">
-        <input type="text" id="fTxTo" placeholder="تا تاریخ 1405/09/30" oninput="renderTx()">
-      </div>
-      <div class="filters">
         <select id="fTxSort" onchange="renderTx()">
           <option value="desc">جدیدترین تاریخ</option>
           <option value="asc">قدیمی‌ترین تاریخ</option>
           <option value="amt_desc">بیشترین مبلغ</option>
         </select>
-        <input type="text" id="fTxQ" placeholder="جستجو یا #تگ..." oninput="renderTx()">
       </div>
+      <div class="filters">
+        <input type="text" id="fTxFrom" placeholder="از تاریخ 1405/09/01" oninput="renderTx()">
+        <input type="text" id="fTxTo" placeholder="تا تاریخ 1405/09/30" oninput="renderTx()">
+      </div>
+      <input type="text" id="fTxQ" placeholder="جستجو در دسته، زیرمجموعه، توضیح یا #تگ..." oninput="renderTx()" style="margin:0;">
     </div>
 
-    <div class="card" id="txList" style="padding: 4px 13px;"></div>
+    <div id="txList"></div>
   </section>
 
   <!-- ۲. تحلیل و تقویم مالی -->
@@ -296,8 +327,8 @@
       </div>
 
       <div class="row-between" style="margin-bottom:8px;">
-        <strong>📅 مدیریت وام‌ها و اقساط</strong>
         <button class="btn btn-sm btn-primary" onclick="openLoanModal()">➕ وام جدید</button>
+        <button class="btn btn-sm btn-outline" onclick="openManageLoansModal()">⚙️ مدیریت وام‌ها</button>
       </div>
 
       <div class="filters">
@@ -328,7 +359,6 @@
       <div class="card">
         <div class="row-between" style="margin-bottom:8px;">
           <strong id="loanChartTitle">📊 نمودار بار مالی اقساط</strong>
-          <span class="text-muted" id="loanChartSub"></span>
         </div>
         <div id="loanChartWrap"></div>
       </div>
@@ -426,19 +456,28 @@
     <input type="hidden" id="txId">
     <label>📩 چسباندن پیامک بانکی (تحلیل خودکار):</label>
     <textarea id="txSmsBox" rows="2" placeholder="متن پیامک بانک..." oninput="parseSmsToForm(this.value)"></textarea>
+
     <label>نوع تراکنش:</label>
     <select id="txType" onchange="onTxTypeChange()">
       <option value="expense">هزینه / برداشت</option>
       <option value="income">درآمد / واریز</option>
       <option value="transfer">انتقال بین حساب‌های خودم</option>
     </select>
-    <label>دسته‌بندی:</label><select id="txCat"></select>
+
+    <label>دسته‌بندی اصلی:</label>
+    <select id="txCat" onchange="renderSubPicker()"></select>
+
+    <div id="txSubWrap" style="display:none;">
+      <label>زیرمجموعه‌ها (می‌توانید چند مورد انتخاب کنید):</label>
+      <div class="sub-picker" id="txSubPicker"></div>
+    </div>
+
     <label>مبلغ (ریال):</label><input type="number" id="txAmt">
     <div id="txFeeWrap"><label>کارمزد بانکی (ریال):</label><input type="number" id="txFee" value="0" min="0"></div>
     <label>حساب مبدأ:</label><select id="txFrom"></select>
     <div id="txToWrap" style="display:none;"><label>حساب مقصد:</label><select id="txTo"></select></div>
     <label>تاریخ (مثلاً 1405/09/14):</label><input type="text" id="txDate">
-    <label>تگ‌ها (مثلاً #سفر #ماشین):</label><input type="text" id="txTags">
+    <label>تگ‌ها (مثلاً #سفر #ضروری):</label><input type="text" id="txTags">
     <label>توضیحات:</label><input type="text" id="txNote">
     <label>📷 پیوست عکس رسید (اختیاری):</label>
     <input type="file" id="txReceiptFile" accept="image/*" onchange="handleReceiptUpload(this)">
@@ -447,13 +486,20 @@
   </div>
 </div>
 
-<!-- مودال دسته‌بندی‌ها -->
+<!-- مودال مدیریت دسته‌بندی‌ها و زیرمجموعه‌ها -->
 <div class="modal-bg" id="catModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:10px;"><strong>🏷️ مدیریت دسته‌بندی‌ها</strong><button class="btn btn-sm btn-outline" onclick="closeModal('catModal')">✖</button></div>
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong>🏷️ مدیریت دسته‌ها و زیرمجموعه‌ها</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('catModal')">✖</button>
+    </div>
+    <div class="seg-tabs" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+      <button class="seg-btn active-exp" id="cmTabExp" onclick="switchCatMgrTab('expense')">دسته‌های هزینه</button>
+      <button class="seg-btn" id="cmTabInc" onclick="switchCatMgrTab('income')">دسته‌های درآمد</button>
+    </div>
     <div style="display:flex; gap:6px; margin-bottom:10px;">
-      <input type="text" id="newCatInput" placeholder="نام دسته جدید..." style="margin:0;">
-      <button class="btn btn-primary" onclick="addCat()">افزودن</button>
+      <input type="text" id="newCatInput" placeholder="نام دسته اصلی جدید..." style="margin:0;">
+      <button class="btn btn-primary" onclick="addMainCat()">افزودن</button>
     </div>
     <div id="catList"></div>
   </div>
@@ -488,7 +534,7 @@
 <!-- مودال قسط جدید -->
 <div class="modal-bg" id="loanModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:10px;"><strong>➕ ثبت وام / قسط</strong><button class="btn btn-sm btn-outline" onclick="closeModal('loanModal')">✖</button></div>
+    <div class="row-between" style="margin-bottom:10px;"><strong>➕ ثبت وام / قسط جدید</strong><button class="btn btn-sm btn-outline" onclick="closeModal('loanModal')">✖</button></div>
     <label>عنوان وام:</label><input type="text" id="loanName">
     <label>مبلغ هر قسط (ریال):</label><input type="number" id="loanAmt">
     <label>تعداد کل اقساط:</label><input type="number" id="loanTotal" value="12">
@@ -498,18 +544,46 @@
   </div>
 </div>
 
-<!-- مودال ویرایش وام و لیست تکی اقساط -->
+<!-- مودال لیست مدیریت وام‌ها -->
+<div class="modal-bg" id="manageLoansModal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong>⚙️ مدیریت وام‌ها</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('manageLoansModal')">✖</button>
+    </div>
+    <p class="text-muted">روی هر وام بزنید تا نام، مبلغ، روز سررسید، تعداد اقساط باقیمانده یا تک‌تک اقساطش را ویرایش یا حذف کنید:</p>
+    <div id="manageLoansList"></div>
+  </div>
+</div>
+
+<!-- مودال ویرایش کامل یک وام و تک‌تک اقساط آن -->
 <div class="modal-bg" id="loanEditModal">
   <div class="modal-box">
     <div class="row-between" style="margin-bottom:10px;">
-      <strong id="loanEditTitle">✏️ ویرایش وام و اقساط</strong>
+      <strong>✏️ ویرایش کامل وام و اقساط</strong>
       <button class="btn btn-sm btn-outline" onclick="closeModal('loanEditModal')">✖</button>
     </div>
     <input type="hidden" id="editLoanId">
     <label>نام وام:</label>
     <input type="text" id="editLoanName">
-    <div id="editLoanScheduleList" style="max-height:48vh; overflow-y:auto; margin:8px 0;"></div>
-    <button class="btn btn-primary" style="width:100%;" onclick="saveLoanEdits()">💾 ذخیره تغییرات وام</button>
+
+    <div class="filters">
+      <div><label>روز سررسید در ماه:</label><input type="number" id="editLoanDay" min="1" max="31"></div>
+      <div><label>تعداد اقساط باقیمانده:</label><input type="number" id="editLoanRemCount" min="0"></div>
+    </div>
+    <label>مبلغ پایه اقساط باقیمانده (ریال):</label>
+    <div style="display:flex; gap:6px; margin-bottom:10px;">
+      <input type="number" id="editLoanBaseAmt" style="margin:0;">
+      <button class="btn btn-sm btn-outline" onclick="applyBulkLoanSettings()">اعمال روی باقیمانده‌ها</button>
+    </div>
+
+    <label>لیست تکی اقساط (تاریخ | مبلغ | پرداخت | حذف):</label>
+    <div id="editLoanScheduleList" style="max-height:38vh; overflow-y:auto; margin:6px 0 12px;"></div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveLoanEdits()">💾 ذخیره تغییرات</button>
+      <button class="btn btn-danger" onclick="delLoanFromEdit()">🗑️ حذف وام</button>
+    </div>
   </div>
 </div>
 
@@ -548,12 +622,10 @@
   </div>
 </div>
 
-<!-- مودال نمایش رسید -->
 <div class="modal-bg" id="imgModal" onclick="closeModal('imgModal')">
   <div class="modal-box" style="text-align:center;"><img id="imgModalSrc" style="max-width:100%; border-radius:12px;"></div>
 </div>
 
-<!-- مودال تایید خروج -->
 <div class="modal-bg" id="exitModal">
   <div class="modal-box" style="text-align:center;">
     <h3 style="margin-top:0;">خروج از EsiPay</h3>
@@ -569,20 +641,38 @@
 
 <script>
 const DB_KEY = 'hesabbaz_offline_db_v1';
-const DEFAULT_EXP_CATS = ['خوراک و سوپرمارکت','مسکن و اجاره','خودرو و رفت‌وآمد','قبوض و اینترنت','خرید و پوشاک','درمان','تفریح','اقساط و وام','انتقال به دیگران','سایر هزینه‌ها'];
-const INC_CATS = ['حقوق','پروژه و فریلنس','سود و سرمایه‌گذاری','سایر درآمدها'];
-const DEFAULT_RULES = [
-  { key: 'اسنپ', cat: 'خودرو و رفت‌وآمد' }, { key: 'تپسی', cat: 'خودرو و رفت‌وآمد' },
-  { key: 'افق', cat: 'خوراک و سوپرمارکت' }, { key: 'همراه اول', cat: 'قبوض و اینترنت' }
+
+const DEFAULT_EXP_TREE = [
+  { name: 'خونه', subs: ['تعمیرات','خرید لوازم','اجاره','شارژ','قبض آب','قبض گاز','قبض برق','قبض تلفن ثابت','اینترنت'] },
+  { name: 'ماشین', subs: ['تعمیرات','خرید قطعات','سرویس','کارواش','بنزین','قبض جریمه'] },
+  { name: 'غذای بیرون', subs: ['کافه','رستوران','آبمیوه','بستنی'] },
+  { name: 'لباس', subs: ['خرید لباس','خشکشویی','خیاطی'] },
+  { name: 'پرداخت بدهی', subs: ['پرداخت قسط','پرداخت قرض'] },
+  { name: 'مواد غذایی', subs: ['میوه','صیفی','سبزی','حبوبات','آجیل','خشکبار','گوشت','مرغ','ماهی','میگو','تخم مرغ','ماست','دوغ','شیر','پنیر','تنقلات','کنسرویجات'] },
+  { name: 'لوازم بهداشتی', subs: ['مایع دستشویی','مایع لباسشویی','مایع ظرفشویی','پودر لباسشویی','دستمال توالت','دستمال کاغذی','شامپو','مسواک','خمیردندان','نخ دندان','گوش پاک کن','حوله','دستمال'] },
+  { name: 'قرض دادن', subs: [] },
+  { name: 'رفت و آمد', subs: ['مترو','خط واحد','تاکسی','اتوبوس','هواپیما','قطار'] },
+  { name: 'اقامت', subs: ['هتل','اقامتگاه'] }
 ];
-const CHART_COLORS = ['#2563eb','#ef4444','#10b981','#f59e0b','#8b5cf6','#0ea5e9','#ec4899','#64748b'];
+
+const DEFAULT_INC_CATS = ['حقوق','بن کارت','قرض گرفتن','فروش لوازم','هدیه','برگشت پول'];
+
+const DEFAULT_RULES = [
+  { key: 'اسنپ', cat: 'رفت و آمد' }, { key: 'تپسی', cat: 'رفت و آمد' },
+  { key: 'افق', cat: 'مواد غذایی' }, { key: 'همراه اول', cat: 'خونه' }
+];
+const CHART_COLORS = ['#2563eb','#e11d48','#059669','#d97706','#8b5cf6','#0284c7','#ec4899','#64748b'];
 const FA_MONTHS = ['','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const EN_MONTHS = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' };
 
 let db = loadDB();
 let unit = localStorage.getItem('hb_unit') || 'toman';
 let privacyMode = localStorage.getItem('hb_priv') === '1';
+let activeTxTab = 'expense';
+let catMgrTab = 'expense';
+let selectedSubs = [];
 let tempReceiptData = '';
+let editingLoanSchedule = [];
 
 function toFaDigits(str) { return String(str || '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
 
@@ -601,22 +691,23 @@ function fmtDateFa(str) {
   const d = normDate(str);
   const m = d.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
   if (!m) return toFaDigits(d);
-  const mon = FA_MONTHS[parseInt(m[2], 10)] || m[2];
-  return `${toFaDigits(parseInt(m[3], 10))} ${mon} ${toFaDigits(m[1])}`;
+  return `${toFaDigits(parseInt(m[3], 10))} ${FA_MONTHS[parseInt(m[2], 10)] || m[2]} ${toFaDigits(m[1])}`;
 }
 
 function getCatIcon(cat, type) {
   if (type === 'income') return { icon: '💰', bg: 'var(--success-soft)' };
   if (type === 'transfer') return { icon: '🔄', bg: 'var(--primary-soft)' };
   const c = String(cat || '');
-  if (c.includes('خوراک') || c.includes('سوپر')) return { icon: '🛒', bg: '#fff7ed' };
-  if (c.includes('مسکن') || c.includes('اجاره')) return { icon: '🏠', bg: '#fef2f2' };
-  if (c.includes('خودرو') || c.includes('ایاب') || c.includes('رفت')) return { icon: '🚗', bg: '#eff6ff' };
-  if (c.includes('قبوض') || c.includes('اینترنت')) return { icon: '📱', bg: '#f0fdf4' };
-  if (c.includes('پوشاک') || c.includes('خرید')) return { icon: '🛍️', bg: '#fdf4ff' };
-  if (c.includes('درمان')) return { icon: '🏥', bg: '#fef2f2' };
-  if (c.includes('قسط') || c.includes('وام')) return { icon: '📅', bg: '#fffbeb' };
-  if (c.includes('تفریح')) return { icon: '☕', bg: '#f5f3ff' };
+  if (c.includes('خونه') || c.includes('مسکن')) return { icon: '🏠', bg: '#fff1f2' };
+  if (c.includes('ماشین') || c.includes('خودرو')) return { icon: '🚗', bg: '#eff6ff' };
+  if (c.includes('غذای بیرون')) return { icon: '☕', bg: '#fef3c7' };
+  if (c.includes('لباس') || c.includes('پوشاک')) return { icon: '👕', bg: '#fdf4ff' };
+  if (c.includes('بدهی') || c.includes('قسط')) return { icon: '📅', bg: '#fffbeb' };
+  if (c.includes('مواد غذایی') || c.includes('خوراک')) return { icon: '🛒', bg: '#ecfdf5' };
+  if (c.includes('بهداشتی')) return { icon: '🧴', bg: '#f0f9ff' };
+  if (c.includes('قرض')) return { icon: '🤝', bg: '#f5f3ff' };
+  if (c.includes('رفت')) return { icon: '🚕', bg: '#fefce8' };
+  if (c.includes('اقامت')) return { icon: '🏨', bg: '#f0fdf4' };
   return { icon: '💸', bg: 'var(--danger-soft)' };
 }
 
@@ -625,7 +716,8 @@ function loadDB() {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (!Array.isArray(p.expCats) || !p.expCats.length) p.expCats = [...DEFAULT_EXP_CATS];
+      if (!Array.isArray(p.expTree) || !p.expTree.length) p.expTree = JSON.parse(JSON.stringify(DEFAULT_EXP_TREE));
+      if (!Array.isArray(p.incCats) || !p.incCats.length) p.incCats = [...DEFAULT_INC_CATS];
       if (!Array.isArray(p.smsRules)) p.smsRules = [...DEFAULT_RULES];
       if (!Array.isArray(p.pendingSms)) p.pendingSms = [];
       if (!Array.isArray(p.recurring)) p.recurring = [];
@@ -633,7 +725,12 @@ function loadDB() {
       return p;
     }
   } catch (e) {}
-  return { accounts: [], transactions: [], loans: [], checks: [], people: [], expCats: [...DEFAULT_EXP_CATS], smsRules: [...DEFAULT_RULES], pendingSms: [], recurring: [], splits: [] };
+  return {
+    accounts: [], transactions: [], loans: [], checks: [], people: [],
+    expTree: JSON.parse(JSON.stringify(DEFAULT_EXP_TREE)),
+    incCats: [...DEFAULT_INC_CATS],
+    smsRules: [...DEFAULT_RULES], pendingSms: [], recurring: [], splits: []
+  };
 }
 
 function saveDB() {
@@ -658,7 +755,7 @@ function fmtMoney(rial) {
 function getPersianDate(offsetDays = 0) {
   const d = new Date(Date.now() + offsetDays * 86400000);
   try { return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(d)); }
-  catch (e) { return '1405/09/14'; }
+  catch (e) { return '1405/09/15'; }
 }
 function todayStr() { return getPersianDate(0); }
 
@@ -692,26 +789,27 @@ function goSub(name, btn) {
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-// ========== مدیریت هوشمند دکمه Back اندروید ==========
+// دکمه Back اندروید
 window.handleAndroidBack = function() {
   const openModals = document.querySelectorAll('.modal-bg.open');
-  if (openModals.length > 0) {
-    openModals.forEach(m => m.classList.remove('open'));
-    return;
-  }
-  const txSec = document.getElementById('sec-tx');
-  if (!txSec.classList.contains('active')) {
-    goTab('tx', document.querySelector('.bottom-nav button'));
-    return;
+  if (openModals.length > 0) { openModals.forEach(m => m.classList.remove('open')); return; }
+  if (!document.getElementById('sec-tx').classList.contains('active')) {
+    goTab('tx', document.querySelector('.bottom-nav button')); return;
   }
   openModal('exitModal');
 };
-
 function confirmExitApp() {
   closeModal('exitModal');
-  if (window.AndroidBridge && window.AndroidBridge.exitApp) {
-    window.AndroidBridge.exitApp();
-  }
+  if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp();
+}
+
+// تب داخلی هزینه / درآمد / همه
+function setTxTab(tab) {
+  activeTxTab = tab;
+  document.getElementById('tabBtnExp').className = 'seg-btn' + (tab === 'expense' ? ' active-exp' : '');
+  document.getElementById('tabBtnInc').className = 'seg-btn' + (tab === 'income' ? ' active-inc' : '');
+  document.getElementById('tabBtnAll').className = 'seg-btn' + (tab === 'all' ? ' active-all' : '');
+  renderTx();
 }
 
 function setQuickRange(mode, btn) {
@@ -732,29 +830,75 @@ function setQuickRange(mode, btn) {
   renderTx();
 }
 
-// دسته‌ها و قوانین
-function openCatModal() { renderCatList(); openModal('catModal'); }
+// ========== مدیریت دسته‌بندی‌ها و زیرمجموعه‌ها ==========
+function openCatModal() { switchCatMgrTab('expense'); openModal('catModal'); }
+function switchCatMgrTab(t) {
+  catMgrTab = t;
+  document.getElementById('cmTabExp').className = 'seg-btn' + (t === 'expense' ? ' active-exp' : '');
+  document.getElementById('cmTabInc').className = 'seg-btn' + (t === 'income' ? ' active-inc' : '');
+  renderCatList();
+}
 function renderCatList() {
-  document.getElementById('catList').innerHTML = db.expCats.map((c, i) => `
-    <div class="list-item"><strong>${c}</strong>
-      <div style="display:flex;gap:5px;"><button class="btn btn-icon" onclick="editCat(${i})">✏️</button>
-      <button class="btn btn-icon" onclick="delCat(${i})">🗑️</button></div></div>`).join('');
+  const el = document.getElementById('catList');
+  if (catMgrTab === 'income') {
+    el.innerHTML = db.incCats.map((c, i) => `
+      <div class="list-item"><strong>${c}</strong>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-icon" onclick="editIncCat(${i})">✏️</button>
+          <button class="btn btn-icon" onclick="delIncCat(${i})">🗑️</button>
+        </div>
+      </div>`).join('');
+  } else {
+    el.innerHTML = db.expTree.map((c, i) => `
+      <div class="card" style="padding:10px; margin-bottom:8px;">
+        <div class="row-between">
+          <strong>${getCatIcon(c.name,'expense').icon} ${c.name}</strong>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-sm btn-outline" onclick="addSubCat(${i})">➕ زیرمجموعه</button>
+            <button class="btn btn-icon" onclick="editExpCat(${i})">✏️</button>
+            <button class="btn btn-icon" onclick="delExpCat(${i})">🗑️</button>
+          </div>
+        </div>
+        <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:5px;">
+          ${c.subs.map((s, si) => `<span class="sub-pill">${s} <a href="javascript:void(0)" onclick="delSubCat(${i},${si})" style="color:var(--danger);text-decoration:none;margin-right:3px;">×</a></span>`).join('') || '<span class="text-muted">بدون زیرمجموعه</span>'}
+        </div>
+      </div>`).join('');
+  }
 }
-function addCat() {
-  const v = document.getElementById('newCatInput').value.trim();
-  if (!v || db.expCats.includes(v)) return;
-  db.expCats.push(v); document.getElementById('newCatInput').value = ''; saveDB(); renderCatList();
+function addMainCat() {
+  const v = document.getElementById('newCatInput').value.trim(); if (!v) return;
+  if (catMgrTab === 'income') {
+    if (!db.incCats.includes(v)) db.incCats.push(v);
+  } else {
+    if (!db.expTree.some(x => x.name === v)) db.expTree.push({ name: v, subs: [] });
+  }
+  document.getElementById('newCatInput').value = ''; saveDB(); renderCatList();
 }
-function editCat(i) {
-  const old = db.expCats[i], n = prompt('نام جدید:', old); if (!n || !n.trim()) return;
-  db.expCats[i] = n.trim();
+function editExpCat(i) {
+  const old = db.expTree[i].name, n = prompt('نام جدید دسته:', old); if (!n || !n.trim()) return;
+  db.expTree[i].name = n.trim();
   db.transactions.forEach(t => { if (t.type === 'expense' && t.category === old) t.category = n.trim(); });
   saveDB(); renderCatList();
 }
-function delCat(i) { if (db.expCats.length <= 1 || !confirm('حذف شود؟')) return; db.expCats.splice(i, 1); saveDB(); renderCatList(); }
+function delExpCat(i) { if (db.expTree.length <= 1 || !confirm('دسته حذف شود؟')) return; db.expTree.splice(i, 1); saveDB(); renderCatList(); }
+function addSubCat(i) {
+  const s = prompt(`زیرمجموعه جدید برای «${db.expTree[i].name}»:`);
+  if (!s || !s.trim()) return;
+  if (!db.expTree[i].subs.includes(s.trim())) db.expTree[i].subs.push(s.trim());
+  saveDB(); renderCatList();
+}
+function delSubCat(i, si) { db.expTree[i].subs.splice(si, 1); saveDB(); renderCatList(); }
+function editIncCat(i) {
+  const old = db.incCats[i], n = prompt('نام جدید دسته درآمد:', old); if (!n || !n.trim()) return;
+  db.incCats[i] = n.trim();
+  db.transactions.forEach(t => { if (t.type === 'income' && t.category === old) t.category = n.trim(); });
+  saveDB(); renderCatList();
+}
+function delIncCat(i) { if (db.incCats.length <= 1 || !confirm('حذف شود؟')) return; db.incCats.splice(i, 1); saveDB(); renderCatList(); }
 
+// قوانین پیامک
 function openRulesModal() {
-  document.getElementById('ruleCat').innerHTML = db.expCats.map(c => `<option>${c}</option>`).join('');
+  document.getElementById('ruleCat').innerHTML = db.expTree.map(c => `<option>${c.name}</option>`).join('');
   renderRulesList(); openModal('rulesModal');
 }
 function renderRulesList() {
@@ -823,7 +967,7 @@ function renderAcc() {
   document.getElementById('kpiTotalBal').innerText = fmtMoney(total);
 }
 
-// تراکنش‌ها
+// تراکنش‌ها و انتخاب چندتایی زیرمجموعه
 function fillAccSelects() {
   const opts = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   document.getElementById('txFrom').innerHTML = opts || '<option value="">ابتدا حساب بسازید</option>';
@@ -834,11 +978,31 @@ function fillAccSelects() {
 }
 function onTxTypeChange() {
   const tp = document.getElementById('txType').value, cat = document.getElementById('txCat');
-  if (tp === 'income') cat.innerHTML = INC_CATS.map(c => `<option>${c}</option>`).join('');
-  else if (tp === 'expense') cat.innerHTML = db.expCats.map(c => `<option>${c}</option>`).join('');
+  if (tp === 'income') cat.innerHTML = db.incCats.map(c => `<option>${c}</option>`).join('');
+  else if (tp === 'expense') cat.innerHTML = db.expTree.map(c => `<option>${c.name}</option>`).join('');
   else cat.innerHTML = '<option>انتقال بین حساب</option>';
   document.getElementById('txToWrap').style.display = tp === 'transfer' ? 'block' : 'none';
   document.getElementById('txFeeWrap').style.display = tp === 'income' ? 'none' : 'block';
+  selectedSubs = [];
+  renderSubPicker();
+}
+function renderSubPicker() {
+  const tp = document.getElementById('txType').value;
+  const wrap = document.getElementById('txSubWrap');
+  if (tp !== 'expense') { wrap.style.display = 'none'; return; }
+  const catName = document.getElementById('txCat').value;
+  const found = db.expTree.find(c => c.name === catName);
+  if (!found || !found.subs.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  document.getElementById('txSubPicker').innerHTML = found.subs.map(s => {
+    const isSel = selectedSubs.includes(s);
+    return `<span class="sub-opt ${isSel ? 'selected' : ''}" onclick="toggleSubOpt('${s.replace(/'/g,"\\'")}')">${isSel ? '✓ ' : ''}${s}</span>`;
+  }).join('');
+}
+function toggleSubOpt(sub) {
+  const idx = selectedSubs.indexOf(sub);
+  if (idx >= 0) selectedSubs.splice(idx, 1); else selectedSubs.push(sub);
+  renderSubPicker();
 }
 function handleReceiptUpload(input) {
   const file = input.files[0]; if (!file) return;
@@ -861,8 +1025,15 @@ window.openTxModal = function(id) {
   const t = id ? db.transactions.find(x => x.id === id) : {};
   document.getElementById('txModalTitle').innerText = id ? '✏️ ویرایش تراکنش' : '➕ ثبت تراکنش';
   document.getElementById('txId').value = t.id || ''; document.getElementById('txSmsBox').value = '';
-  document.getElementById('txType').value = t.type || 'expense'; onTxTypeChange();
-  if (t.category) document.getElementById('txCat').value = t.category;
+  document.getElementById('txType').value = t.type || (activeTxTab === 'income' ? 'income' : 'expense');
+  onTxTypeChange();
+  if (t.category) {
+    const sel = document.getElementById('txCat');
+    if (![...sel.options].some(o => o.value === t.category)) sel.innerHTML += `<option>${t.category}</option>`;
+    sel.value = t.category;
+  }
+  selectedSubs = Array.isArray(t.subCategories) ? [...t.subCategories] : [];
+  renderSubPicker();
   document.getElementById('txAmt').value = t.amount || ''; document.getElementById('txFee').value = t.fee || 0;
   if (t.fromAcc) document.getElementById('txFrom').value = t.fromAcc;
   if (t.toAcc) document.getElementById('txTo').value = t.toAcc;
@@ -879,8 +1050,9 @@ function saveTx() {
   const rawTags = document.getElementById('txTags').value.trim();
   const tags = rawTags ? rawTags.split(/\s+/).map(x => x.startsWith('#') ? x : '#' + x) : [];
   const obj = {
-    id, type: tp, category: document.getElementById('txCat').value, amount: amt,
-    fee: tp === 'income' ? 0 : (Number(document.getElementById('txFee').value) || 0),
+    id, type: tp, category: document.getElementById('txCat').value,
+    subCategories: tp === 'expense' ? [...selectedSubs] : [],
+    amount: amt, fee: tp === 'income' ? 0 : (Number(document.getElementById('txFee').value) || 0),
     fromAcc: document.getElementById('txFrom').value, toAcc: tp === 'transfer' ? document.getElementById('txTo').value : '',
     date: normDate(document.getElementById('txDate').value) || todayStr(),
     tags, notes: document.getElementById('txNote').value.trim(), receipt: tempReceiptData
@@ -897,16 +1069,15 @@ function showReceipt(id) {
 
 function renderTx() {
   fillAccSelects(); renderPendingSms();
-  const ft = document.getElementById('fTxType').value, fa = document.getElementById('fTxAcc').value;
+  const fa = document.getElementById('fTxAcc').value;
   const fq = document.getElementById('fTxQ').value.trim().toLowerCase();
   const fFrom = normDate(document.getElementById('fTxFrom').value), fTo = normDate(document.getElementById('fTxTo').value);
   const fSort = document.getElementById('fTxSort').value;
 
   let inc = 0, exp = 0;
-  const list = db.transactions.filter(t => {
-    if (ft !== 'all' && t.type !== ft) return false;
+  const baseFiltered = db.transactions.filter(t => {
     if (fa !== 'all' && t.fromAcc !== fa && t.toAcc !== fa) return false;
-    const hay = (t.category + ' ' + t.notes + ' ' + (t.tags||[]).join(' ')).toLowerCase();
+    const hay = (t.category + ' ' + (t.subCategories||[]).join(' ') + ' ' + t.notes + ' ' + (t.tags||[]).join(' ')).toLowerCase();
     if (fq && !hay.includes(fq)) return false;
     const d = normDate(t.date);
     if (fFrom.length === 10 && d < fFrom) return false;
@@ -914,14 +1085,7 @@ function renderTx() {
     return true;
   });
 
-  list.sort((a, b) => {
-    const da = normDate(a.date), dbD = normDate(b.date);
-    if (fSort === 'asc') return da.localeCompare(dbD);
-    if (fSort === 'amt_desc') return (Number(b.amount)||0) - (Number(a.amount)||0);
-    return dbD.localeCompare(da);
-  });
-
-  list.forEach(t => {
+  baseFiltered.forEach(t => {
     const fee = Number(t.fee) || 0;
     if (t.type === 'income') inc += t.amount;
     else if (t.type === 'expense') exp += t.amount + fee;
@@ -930,23 +1094,33 @@ function renderTx() {
   document.getElementById('kpiInc').innerText = fmtMoney(inc);
   document.getElementById('kpiExp').innerText = fmtMoney(exp);
 
+  const list = baseFiltered.filter(t => activeTxTab === 'all' ? true : t.type === activeTxTab);
+  list.sort((a, b) => {
+    const da = normDate(a.date), dbD = normDate(b.date);
+    if (fSort === 'asc') return da.localeCompare(dbD);
+    if (fSort === 'amt_desc') return (Number(b.amount)||0) - (Number(a.amount)||0);
+    return dbD.localeCompare(da);
+  });
+
   document.getElementById('txList').innerHTML = list.length ? list.map(t => {
     const av = getCatIcon(t.category, t.type);
     const accTxt = t.type === 'transfer' ? `${getAccName(t.fromAcc)} ⬅ ${getAccName(t.toAcc)}` : getAccName(t.fromAcc);
-    const amtCls = t.type === 'income' ? 'text-success' : (t.type === 'expense' ? 'text-danger' : 'text-primary');
+    const pillCls = t.type === 'income' ? 'inc-pill' : (t.type === 'expense' ? 'exp-pill' : 'trn-pill');
     const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '');
+    const subsHtml = (t.subCategories||[]).map(s => `<span class="sub-pill">${s}</span>`).join('');
     const tagsHtml = (t.tags||[]).map(g => `<span class="tag-chip">${g}</span>`).join('');
-    return `<div class="tx-card">
+    return `<div class="tx-card type-${t.type}">
       <div class="tx-left">
         <div class="tx-avatar" style="background:${av.bg};">${av.icon}</div>
         <div class="tx-info">
           <div class="tx-title">${t.category} ${tagsHtml}</div>
+          ${subsHtml ? `<div style="margin-top:3px;">${subsHtml}</div>` : ''}
           <div class="tx-meta">${fmtDateFa(t.date)} • ${accTxt}</div>
           ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
         </div>
       </div>
       <div class="tx-right">
-        <div class="tx-amt ${amtCls}">${sign}${fmtMoney(t.amount)}</div>
+        <div class="tx-amt ${pillCls}">${sign}${fmtMoney(t.amount)}</div>
         ${t.fee > 0 ? `<div class="text-muted">کارمزد: ${fmtMoney(t.fee)}</div>` : ''}
         <div style="display:flex; gap:4px;">
           ${t.receipt ? `<button class="btn btn-icon" onclick="showReceipt('${t.id}')">📷</button>` : ''}
@@ -955,7 +1129,7 @@ function renderTx() {
         </div>
       </div>
     </div>`;
-  }).join('') : '<div class="text-muted" style="text-align:center; padding:24px;">تراکنشی در این بازه یافت نشد.</div>';
+  }).join('') : '<div class="card text-muted" style="text-align:center; padding:24px;">تراکنشی در این تب یافت نشد.</div>';
 }
 
 // پارسر پیامک
@@ -989,16 +1163,17 @@ function parseBankSmsCore(rawText, sender) {
   });
   if (matched) fromAcc = matched.id;
 
-  let cat = type === 'income' ? 'سایر درآمدها' : (db.expCats[db.expCats.length - 1] || 'سایر هزینه‌ها');
+  let cat = type === 'income' ? (db.incCats[0] || 'حقوق') : (db.expTree[0]?.name || 'خونه');
   if (type === 'expense') { const rule = db.smsRules.find(r => text.includes(r.key)); if (rule) cat = rule.cat; }
-  return { type, amount, fee, date, fromAcc, toAcc: '', category: cat, tags: [], notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 65) };
+  return { type, amount, fee, date, fromAcc, toAcc: '', category: cat, subCategories: [], tags: [], notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 65) };
 }
 function parseSmsToForm(val) {
   if (!val || val.length < 10) return;
   const p = parseBankSmsCore(val, ''); if (!p) return;
   document.getElementById('txType').value = p.type; onTxTypeChange();
-  document.getElementById('txCat').value = p.category; document.getElementById('txAmt').value = p.amount;
-  document.getElementById('txFee').value = p.fee; document.getElementById('txDate').value = p.date;
+  document.getElementById('txCat').value = p.category; renderSubPicker();
+  document.getElementById('txAmt').value = p.amount; document.getElementById('txFee').value = p.fee;
+  document.getElementById('txDate').value = p.date;
   if (p.fromAcc) document.getElementById('txFrom').value = p.fromAcc;
   document.getElementById('txNote').value = p.notes;
 }
@@ -1093,118 +1268,140 @@ function renderStats() {
     <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">تگی ثبت نشده است.</div>';
 }
 
-// ========== ماژول پیشرفته وام و اقساط ==========
+// ========== مدیریت پیشرفته وام‌ها و اقساط ==========
 function ensureLoanSchedule(l) {
   if (Array.isArray(l.schedule) && l.schedule.length) return l.schedule;
   const sch = [];
   const t = todayStr().split('/');
   let y = parseInt(t[0], 10) || 1405, m = parseInt(t[1], 10) || 1;
   const d = String(l.day || 1).padStart(2, '0');
-  const total = Number(l.total) || 1;
-  const paid = Number(l.paid) || 0;
+  const total = Number(l.total) || 1, paid = Number(l.paid) || 0;
   for (let i = 1; i <= total; i++) {
-    const mm = String(m).padStart(2, '0');
-    sch.push({ num: i, date: `${y}/${mm}/${d}`, amount: Number(l.amount) || 0, paid: i <= paid });
+    sch.push({ num: i, date: `${y}/${String(m).padStart(2,'0')}/${d}`, amount: Number(l.amount) || 0, paid: i <= paid });
     m++; if (m > 12) { m = 1; y++; }
   }
   l.schedule = sch;
   return sch;
 }
-
 function openLoanModal() { openModal('loanModal'); }
-
 function saveLoan() {
-  const name = document.getElementById('loanName').value.trim();
-  const amt = Number(document.getElementById('loanAmt').value) || 0;
-  const total = Number(document.getElementById('loanTotal').value) || 12;
-  const paid = Number(document.getElementById('loanPaid').value) || 0;
+  const name = document.getElementById('loanName').value.trim(), amt = Number(document.getElementById('loanAmt').value) || 0;
+  const total = Number(document.getElementById('loanTotal').value) || 12, paid = Number(document.getElementById('loanPaid').value) || 0;
   const day = Number(document.getElementById('loanDay').value) || 1;
   if (!name || amt <= 0) return toast('اطلاعات وام را کامل کنید');
   const loan = { id: 'LN' + Date.now(), name, amount: amt, total, paid, day };
-  ensureLoanSchedule(loan);
-  db.loans.push(loan);
+  ensureLoanSchedule(loan); db.loans.push(loan);
   closeModal('loanModal'); saveDB(); toast('وام ثبت شد');
 }
-
-function delLoan(id) {
-  if (!confirm('این وام و تمام اقساطش حذف شود؟')) return;
-  db.loans = db.loans.filter(x => x.id !== id);
-  saveDB(); toast('وام حذف شد');
+function openManageLoansModal() {
+  document.getElementById('manageLoansList').innerHTML = db.loans.length ? db.loans.map(l => {
+    const sch = ensureLoanSchedule(l), paidC = sch.filter(x => x.paid).length, remC = sch.length - paidC;
+    return `<div class="card" style="padding:10px; margin-bottom:8px; cursor:pointer;" onclick="closeModal('manageLoansModal'); openEditLoan('${l.id}')">
+      <div class="row-between">
+        <strong>📅 ${l.name}</strong>
+        <span class="badge bg-info">${toFaDigits(remC)} قسط باقیمانده</span>
+      </div>
+      <div class="text-muted" style="margin-top:4px;">کل اقساط: ${toFaDigits(sch.length)} • روز ${toFaDigits(l.day || 1)} هر ماه • کلیک برای ویرایش</div>
+    </div>`;
+  }).join('') : '<div class="text-muted" style="text-align:center;">هنوز وامی ثبت نشده است.</div>';
+  openModal('manageLoansModal');
 }
+function openEditLoan(loanId) {
+  const l = db.loans.find(x => x.id === loanId); if (!l) return;
+  editingLoanSchedule = JSON.parse(JSON.stringify(ensureLoanSchedule(l)));
+  document.getElementById('editLoanId').value = l.id;
+  document.getElementById('editLoanName').value = l.name;
+  document.getElementById('editLoanDay').value = l.day || 1;
+  document.getElementById('editLoanBaseAmt').value = l.amount || (editingLoanSchedule[0]?.amount || 0);
+  document.getElementById('editLoanRemCount').value = editingLoanSchedule.filter(x => !x.paid).length;
+  renderEditLoanSchedule();
+  openModal('loanEditModal');
+}
+function renderEditLoanSchedule() {
+  document.getElementById('editLoanScheduleList').innerHTML = editingLoanSchedule.map((inst, i) => `
+    <div style="display:grid; grid-template-columns: 28px 1fr 1fr 24px 28px; gap:4px; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border);">
+      <span class="text-muted">#${toFaDigits(i+1)}</span>
+      <input type="text" value="${inst.date}" onchange="editingLoanSchedule[${i}].date=normDate(this.value)" style="margin:0; padding:5px; font-size:12px;">
+      <input type="number" value="${inst.amount}" onchange="editingLoanSchedule[${i}].amount=Number(this.value)||0" style="margin:0; padding:5px; font-size:12px;">
+      <input type="checkbox" ${inst.paid ? 'checked' : ''} onchange="editingLoanSchedule[${i}].paid=this.checked" style="width:18px; height:18px; margin:0;">
+      <button class="btn btn-icon" style="width:26px;height:26px;" onclick="removeSingleInst(${i})">🗑️</button>
+    </div>`).join('');
+}
+function removeSingleInst(i) { editingLoanSchedule.splice(i, 1); renderEditLoanSchedule(); }
+function applyBulkLoanSettings() {
+  const newDay = Math.min(31, Math.max(1, Number(document.getElementById('editLoanDay').value) || 1));
+  const targetRem = Math.max(0, Number(document.getElementById('editLoanRemCount').value) || 0);
+  const baseAmt = Number(document.getElementById('editLoanBaseAmt').value) || 0;
+  const paidList = editingLoanSchedule.filter(x => x.paid);
+  let unpaidList = editingLoanSchedule.filter(x => !x.paid);
 
+  if (unpaidList.length > targetRem) {
+    unpaidList = unpaidList.slice(0, targetRem);
+  } else {
+    let lastDate = (unpaidList[unpaidList.length - 1] || paidList[paidList.length - 1])?.date || todayStr();
+    let [y, m] = normDate(lastDate).split('/').map(Number);
+    while (unpaidList.length < targetRem) {
+      m++; if (m > 12) { m = 1; y++; }
+      unpaidList.push({ num: 0, date: `${y}/${String(m).padStart(2,'0')}/${String(newDay).padStart(2,'0')}`, amount: baseAmt, paid: false });
+    }
+  }
+  unpaidList.forEach(inst => {
+    const [y, m] = normDate(inst.date).split('/');
+    inst.date = `${y}/${m}/${String(newDay).padStart(2,'0')}`;
+    if (baseAmt > 0) inst.amount = baseAmt;
+  });
+  editingLoanSchedule = [...paidList, ...unpaidList].map((x, idx) => ({ ...x, num: idx + 1 }));
+  renderEditLoanSchedule();
+  toast('روی اقساط باقیمانده اعمال شد');
+}
+function saveLoanEdits() {
+  const id = document.getElementById('editLoanId').value;
+  const l = db.loans.find(x => x.id === id); if (!l) return;
+  l.name = document.getElementById('editLoanName').value.trim() || l.name;
+  l.day = Number(document.getElementById('editLoanDay').value) || l.day;
+  l.amount = Number(document.getElementById('editLoanBaseAmt').value) || l.amount;
+  l.schedule = editingLoanSchedule.map((x, idx) => ({ ...x, num: idx + 1 }));
+  l.total = l.schedule.length;
+  l.paid = l.schedule.filter(x => x.paid).length;
+  closeModal('loanEditModal'); saveDB(); toast('تغییرات وام ذخیره شد');
+}
+function delLoanFromEdit() {
+  const id = document.getElementById('editLoanId').value;
+  if (!confirm('کل این وام و اقساطش حذف شود؟')) return;
+  db.loans = db.loans.filter(x => x.id !== id);
+  closeModal('loanEditModal'); saveDB(); toast('وام حذف شد');
+}
 function toggleInstPaid(loanId, instIdx) {
   const l = db.loans.find(x => x.id === loanId); if (!l) return;
-  const sch = ensureLoanSchedule(l);
-  const inst = sch[instIdx]; if (!inst) return;
-  inst.paid = !inst.paid;
-  l.paid = sch.filter(x => x.paid).length;
+  const sch = ensureLoanSchedule(l), inst = sch[instIdx]; if (!inst) return;
+  inst.paid = !inst.paid; l.paid = sch.filter(x => x.paid).length;
   if (inst.paid && db.accounts.length && confirm('مبلغ این قسط از اولین حساب بانکی کسر شود؟')) {
     db.transactions.unshift({
-      id: 'TX' + Date.now(), type: 'expense', category: 'اقساط و وام',
+      id: 'TX' + Date.now(), type: 'expense', category: 'پرداخت بدهی', subCategories: ['پرداخت قسط'],
       amount: inst.amount, fee: 0, fromAcc: db.accounts[0].id, toAcc: '',
       date: todayStr(), tags: ['#قسط'], notes: `قسط ${inst.num} - ${l.name}`
     });
   }
   saveDB();
 }
-
-function openEditLoan(loanId) {
-  const l = db.loans.find(x => x.id === loanId); if (!l) return;
-  const sch = ensureLoanSchedule(l);
-  document.getElementById('editLoanId').value = l.id;
-  document.getElementById('editLoanName').value = l.name;
-  document.getElementById('editLoanScheduleList').innerHTML = sch.map((inst, i) => `
-    <div style="display:grid; grid-template-columns: 36px 1fr 1fr 34px; gap:5px; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border);">
-      <span class="text-muted">#${toFaDigits(inst.num)}</span>
-      <input type="text" id="ed_d_${i}" value="${inst.date}" style="margin:0; padding:5px;">
-      <input type="number" id="ed_a_${i}" value="${inst.amount}" style="margin:0; padding:5px;">
-      <input type="checkbox" id="ed_p_${i}" ${inst.paid ? 'checked' : ''} style="width:18px; height:18px; margin:0;">
-    </div>
-  `).join('');
-  openModal('loanEditModal');
-}
-
-function saveLoanEdits() {
-  const id = document.getElementById('editLoanId').value;
-  const l = db.loans.find(x => x.id === id); if (!l) return;
-  l.name = document.getElementById('editLoanName').value.trim() || l.name;
-  const sch = ensureLoanSchedule(l);
-  sch.forEach((inst, i) => {
-    inst.date = normDate(document.getElementById(`ed_d_${i}`).value) || inst.date;
-    inst.amount = Number(document.getElementById(`ed_a_${i}`).value) || 0;
-    inst.paid = document.getElementById(`ed_p_${i}`).checked;
-  });
-  l.paid = sch.filter(x => x.paid).length;
-  l.total = sch.length;
-  closeModal('loanEditModal'); saveDB(); toast('تغییرات اقساط ذخیره شد');
-}
-
 function renderLoans() {
-  const selLoan = document.getElementById('fLoanId');
-  const prevLoan = selLoan.value;
+  const selLoan = document.getElementById('fLoanId'), prevLoan = selLoan.value;
   selLoan.innerHTML = '<option value="all">همه وام‌ها</option>' + db.loans.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
   if (prevLoan) selLoan.value = prevLoan;
 
-  const fy = document.getElementById('fLoanYear').value;
-  const fm = document.getElementById('fLoanMonth').value;
-  const fs = document.getElementById('fLoanStatus').value;
-  const fl = document.getElementById('fLoanId').value;
+  const fy = document.getElementById('fLoanYear').value, fm = document.getElementById('fLoanMonth').value;
+  const fs = document.getElementById('fLoanStatus').value, fl = document.getElementById('fLoanId').value;
 
-  let paidSum = 0, unpaidSum = 0;
-  const chartMap = {};
-  const filteredRows = [];
-
+  let paidSum = 0, unpaidSum = 0; const chartMap = {}, filteredRows = [];
   db.loans.forEach(l => {
     if (fl !== 'all' && l.id !== fl) return;
     const sch = ensureLoanSchedule(l);
     sch.forEach((inst, idx) => {
-      const d = normDate(inst.date);
-      const [iy, im, iday] = d.split('/');
+      const d = normDate(inst.date), [iy, im, iday] = d.split('/');
       if (fy !== 'all' && iy !== fy) return;
       if (fm !== 'all' && im !== fm) return;
       if (fs === 'paid' && !inst.paid) return;
       if (fs === 'unpaid' && inst.paid) return;
-
       if (inst.paid) paidSum += inst.amount; else unpaidSum += inst.amount;
       const key = fm === 'all' ? (FA_MONTHS[parseInt(im, 10)] || im) : `روز ${toFaDigits(parseInt(iday, 10))}`;
       chartMap[key] = (chartMap[key] || 0) + inst.amount;
@@ -1214,17 +1411,11 @@ function renderLoans() {
 
   document.getElementById('kpiLoanRem').innerText = fmtMoney(unpaidSum);
   document.getElementById('kpiLoanPaid').innerText = fmtMoney(paidSum);
-
   document.getElementById('loanChartTitle').innerText = fm === 'all' ? '📊 بار مالی ماهانه اقساط' : `📊 بار مالی روزانه (${FA_MONTHS[parseInt(fm,10)]})`;
-  const entries = Object.entries(chartMap);
-  const maxVal = Math.max(1, ...entries.map(e => e[1]));
-  document.getElementById('loanChartWrap').innerHTML = entries.length ? entries.map(([k, v]) => {
-    const pct = Math.round((v / maxVal) * 100);
-    return `<div class="bar-row">
-      <div class="row-between"><span>${k}</span><strong>${fmtMoney(v)}</strong></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--primary);"></div></div>
-    </div>`;
-  }).join('') : '<div class="text-muted">قسطی در این فیلتر نیست.</div>';
+  const entries = Object.entries(chartMap), maxVal = Math.max(1, ...entries.map(e => e[1]));
+  document.getElementById('loanChartWrap').innerHTML = entries.length ? entries.map(([k, v]) => `
+    <div class="bar-row"><div class="row-between"><span>${k}</span><strong>${fmtMoney(v)}</strong></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v/maxVal)*100)}%; background:var(--primary);"></div></div></div>`).join('') : '<div class="text-muted">قسطی در این فیلتر نیست.</div>';
 
   filteredRows.sort((a, b) => normDate(a.inst.date).localeCompare(normDate(b.inst.date)));
   document.getElementById('loanList').innerHTML = filteredRows.length ? filteredRows.map(r => `
@@ -1237,7 +1428,6 @@ function renderLoans() {
         <div style="display:flex; gap:4px; align-items:center;">
           <button class="btn btn-sm ${r.inst.paid ? 'btn-success' : 'btn-outline'}" onclick="toggleInstPaid('${r.loan.id}', ${r.idx})">${r.inst.paid ? '✅ پرداخت شد' : 'پرداخت'}</button>
           <button class="btn btn-icon" onclick="openEditLoan('${r.loan.id}')">✏️</button>
-          <button class="btn btn-icon" onclick="delLoan('${r.loan.id}')">🗑️</button>
         </div>
       </div>
     </div>`).join('') : '<div class="card text-muted" style="text-align:center;">موردی یافت نشد.</div>';
@@ -1264,7 +1454,7 @@ function saveRecur() {
 }
 function applyRecur(id) {
   const r = db.recurring.find(x => x.id === id); if (!r) return;
-  db.transactions.unshift({ id:'TX'+Date.now(), type:'expense', category:'قبوض و اینترنت', amount:r.amount, fee:0, fromAcc:db.accounts[0]?.id||'', toAcc:'', date:todayStr(), tags:['#ثابت'], notes:r.title });
+  db.transactions.unshift({ id:'TX'+Date.now(), type:'expense', category:'خونه', subCategories:[], amount:r.amount, fee:0, fromAcc:db.accounts[0]?.id||'', toAcc:'', date:todayStr(), tags:['#ثابت'], notes:r.title });
   saveDB(); toast('ثبت شد');
 }
 function delRecur(id) { db.recurring = db.recurring.filter(x => x.id !== id); saveDB(); }
@@ -1276,7 +1466,6 @@ function clearSplit() { if (confirm('پاک شود؟')) { db.splits = []; saveDB
 
 function renderTools() {
   renderLoans();
-
   document.getElementById('checkList').innerHTML = db.checks.length ? db.checks.map(c => `
     <div class="list-item"><div><span class="badge ${c.type==='pay'?'bg-danger':'bg-success'}">${c.type==='pay'?'پرداختی':'دریافتی'}</span>
     <strong style="${c.done?'text-decoration:line-through;opacity:0.5':''}">${c.party}</strong>
@@ -1343,8 +1532,8 @@ function importBackupJSON(input) {
   r.readAsText(file);
 }
 function exportTxCSV() {
-  const rows = [['تاریخ','نوع','دسته‌بندی','مبلغ(ریال)','کارمزد','حساب مبدأ','تگ‌ها','توضیحات']];
-  db.transactions.forEach(t => rows.push([normDate(t.date), t.type, t.category, t.amount, t.fee||0, getAccName(t.fromAcc), (t.tags||[]).join(' '), t.notes||'']));
+  const rows = [['تاریخ','نوع','دسته‌بندی','زیرمجموعه‌ها','مبلغ(ریال)','کارمزد','حساب مبدأ','تگ‌ها','توضیحات']];
+  db.transactions.forEach(t => rows.push([normDate(t.date), t.type, t.category, (t.subCategories||[]).join('، '), t.amount, t.fee||0, getAccName(t.fromAcc), (t.tags||[]).join(' '), t.notes||'']));
   const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
   const fileName = 'esipay-tx-' + todayStr().replace(/\//g, '-') + '.csv';
   if (window.AndroidBridge && window.AndroidBridge.saveBackupToDownloads) window.AndroidBridge.saveBackupToDownloads(fileName, csv);
