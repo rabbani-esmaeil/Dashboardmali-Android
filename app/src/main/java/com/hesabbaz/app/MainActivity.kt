@@ -1,4 +1,4 @@
-package com.hesabbaz.app
+package com.esipay.app
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                if (intent?.action == "com.hesabbaz.app.QUICK_ADD") {
+                if (intent?.action == "com.esipay.app.QUICK_ADD") {
                     webView.evaluateJavascript("if(window.openTxModal) window.openTxModal();", null)
                 }
             }
