@@ -506,14 +506,58 @@
   </div>
 </div>
 
-<!-- مودال قوانین پیامک -->
+<!-- مودال قوانین و آموزش فرمت پیامک -->
 <div class="modal-bg" id="rulesModal">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:10px;"><strong>🤖 قوانین دسته‌بندی خودکار پیامک</strong><button class="btn btn-sm btn-outline" onclick="closeModal('rulesModal')">✖</button></div>
-    <input type="text" id="ruleKey" placeholder="کلمه کلیدی (مثلاً: اسنپ، افق)">
-    <select id="ruleCat"></select>
-    <button class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="addRule()">➕ افزودن قانون</button>
-    <div id="rulesList"></div>
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong>🤖 هوش مصنوعی پیامک‌ها</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('rulesModal')">✖</button>
+    </div>
+    <div class="seg-tabs" style="grid-template-columns:1fr 1fr; margin-bottom:10px;">
+      <button class="seg-btn active-all" id="rmTabTpl" onclick="switchRulesTab('tpl')">📩 آموزش فرمت بانک</button>
+      <button class="seg-btn" id="rmTabCat" onclick="switchRulesTab('cat')">🏷️ قوانین دسته‌بندی</button>
+    </div>
+
+    <div id="rulesPaneTpl">
+      <label>نمونه پیامک بانک را اینجا بچسبانید:</label>
+      <textarea id="tplSample" rows="3" placeholder="مثلاً:
+300370005978464001
+3,801,500-
+1405/9/16-8:22
+مانده:201,502,736" oninput="analyzeSampleForTemplate(this.value)"></textarea>
+      <div class="filters">
+        <div>
+          <label>شناسه یکتای این بانک (شماره حساب/کلمه):</label>
+          <input type="text" id="tplMarker" placeholder="مثلاً 300370005978464001">
+        </div>
+        <div>
+          <label>متصل به حساب بانکی:</label>
+          <select id="tplAcc"></select>
+        </div>
+      </div>
+      <div class="filters">
+        <div>
+          <label>واحد مبلغ در پیامک:</label>
+          <select id="tplUnit">
+            <option value="rial">ریال</option>
+            <option value="toman">تومان</option>
+          </select>
+        </div>
+        <div>
+          <label>نتیجه تست زنده:</label>
+          <div id="tplTestOut" class="text-muted" style="padding:8px; background:var(--bg); border-radius:8px; font-size:11px;">منتظر نمونه...</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="saveSmsTemplate()">💾 ذخیره الگوی این بانک</button>
+      <div id="tplList"></div>
+    </div>
+
+    <div id="rulesPaneCat" style="display:none;">
+      <input type="text" id="ruleKey" placeholder="کلمه کلیدی (مثلاً: اسنپ، افق)">
+      <select id="ruleCat"></select>
+      <button class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="addRule()">➕ افزودن قانون</button>
+      <div id="rulesList"></div>
+    </div>
   </div>
 </div>
 
@@ -741,6 +785,7 @@ function loadDB() {
       if (!Array.isArray(p.expTree) || !p.expTree.length) p.expTree = JSON.parse(JSON.stringify(DEFAULT_EXP_TREE));
       if (!Array.isArray(p.incCats) || !p.incCats.length) p.incCats = [...DEFAULT_INC_CATS];
       if (!Array.isArray(p.smsRules)) p.smsRules = [...DEFAULT_RULES];
+      if (!Array.isArray(p.smsTemplates)) p.smsTemplates = [];
       if (!Array.isArray(p.pendingSms)) p.pendingSms = [];
       if (!Array.isArray(p.recurring)) p.recurring = [];
       if (!Array.isArray(p.splits)) p.splits = [];
@@ -751,7 +796,7 @@ function loadDB() {
     accounts: [], transactions: [], loans: [], checks: [], people: [],
     expTree: JSON.parse(JSON.stringify(DEFAULT_EXP_TREE)),
     incCats: [...DEFAULT_INC_CATS],
-    smsRules: [...DEFAULT_RULES], pendingSms: [], recurring: [], splits: []
+    smsRules: [...DEFAULT_RULES], smsTemplates: [], pendingSms: [], recurring: [], splits: []
   };
 }
 
@@ -777,7 +822,7 @@ function fmtMoney(rial) {
 function getPersianDate(offsetDays = 0) {
   const d = new Date(Date.now() + offsetDays * 86400000);
   try { return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(d)); }
-  catch (e) { return '1405/09/15'; }
+  catch (e) { return '1405/09/16'; }
 }
 function todayStr() { return getPersianDate(0); }
 
@@ -918,11 +963,59 @@ function editIncCat(i) {
 }
 function delIncCat(i) { if (db.incCats.length <= 1 || !confirm('حذف شود؟')) return; db.incCats.splice(i, 1); saveDB(); renderCatList(); }
 
-// قوانین پیامک
+// قوانین و آموزش فرمت پیامک
 function openRulesModal() {
   document.getElementById('ruleCat').innerHTML = db.expTree.map(c => `<option>${c.name}</option>`).join('');
-  renderRulesList(); openModal('rulesModal');
+  document.getElementById('tplAcc').innerHTML = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('') || '<option value="">ابتدا حساب بسازید</option>';
+  switchRulesTab('tpl');
+  renderRulesList();
+  renderTplList();
+  openModal('rulesModal');
 }
+function switchRulesTab(tab) {
+  document.getElementById('rulesPaneTpl').style.display = tab === 'tpl' ? 'block' : 'none';
+  document.getElementById('rulesPaneCat').style.display = tab === 'cat' ? 'block' : 'none';
+  document.getElementById('rmTabTpl').className = 'seg-btn' + (tab === 'tpl' ? ' active-all' : '');
+  document.getElementById('rmTabCat').className = 'seg-btn' + (tab === 'cat' ? ' active-all' : '');
+}
+function analyzeSampleForTemplate(val) {
+  const txt = toEnDigits(val || '');
+  const accMatch = txt.match(/\b\d{10,18}\b/) || txt.match(/\d{4}\*{4,}\d{4}/);
+  if (accMatch && !document.getElementById('tplMarker').value) {
+    document.getElementById('tplMarker').value = accMatch[0];
+  }
+  const p = parseBankSmsCore(val, '');
+  const out = document.getElementById('tplTestOut');
+  if (p) {
+    out.innerHTML = `<span class="text-success">✅ ${p.type==='income'?'واریز':'برداشت'} ${fmtMoney(p.amount)} | ${p.date} ${p.time}</span>`;
+  } else {
+    out.innerHTML = '<span class="text-danger">مبلغ تشخیص داده نشد</span>';
+  }
+}
+function saveSmsTemplate() {
+  const marker = toEnDigits(document.getElementById('tplMarker').value).trim();
+  const accId = document.getElementById('tplAcc').value;
+  const tplUnit = document.getElementById('tplUnit').value;
+  if (!marker || !accId) return toast('شناسه بانک و حساب بانکی را مشخص کنید');
+  db.smsTemplates.push({ id: 'TPL' + Date.now(), marker, accId, unit: tplUnit });
+  document.getElementById('tplSample').value = '';
+  document.getElementById('tplMarker').value = '';
+  document.getElementById('tplTestOut').innerText = 'منتظر نمونه...';
+  saveDB();
+  renderTplList();
+  toast('الگوی بانک ذخیره شد؛ از این به بعد خودکار تشخیص داده می‌شود');
+}
+function renderTplList() {
+  const el = document.getElementById('tplList');
+  if (!el) return;
+  el.innerHTML = db.smsTemplates.length ? db.smsTemplates.map((t, i) => `
+    <div class="list-item">
+      <div><strong>🏦 ${getAccName(t.accId)}</strong><div class="text-muted">شناسه: ${t.marker} (${t.unit==='toman'?'تومان':'ریال'})</div></div>
+      <button class="btn btn-icon" onclick="delSmsTpl(${i})">🗑️</button>
+    </div>`).join('') : '<div class="text-muted" style="text-align:center;">هنوز الگویی آموزش داده نشده.</div>';
+}
+function delSmsTpl(i) { db.smsTemplates.splice(i, 1); saveDB(); renderTplList(); }
+
 function renderRulesList() {
   document.getElementById('rulesList').innerHTML = db.smsRules.map((r, i) => `
     <div class="list-item"><span>«${r.key}» ⬅ <strong>${r.cat}</strong></span>
@@ -1158,43 +1251,61 @@ function renderTx() {
   }).join('') : '<div class="card text-muted" style="text-align:center; padding:24px;">تراکنشی در این تب یافت نشد.</div>';
 }
 
-// پارسر پیامک
+// پارسر ارتقایافته (پشتیبانی از 3,801,500- و الگوهای آموزش‌داده‌شده)
 function parseBankSmsCore(rawText, sender) {
   const text = toEnDigits(rawText).replace(/ي/g, 'ی').replace(/ك/g, 'ک');
-  const isInc = /(واریز|بستانکار|افزایش|سود|بازگشت وجه|\+\s*[\d,]+)/.test(text);
-  const isExp = /(برداشت|بدهکار|خرید|پرداخت|کسر|انتقال وجه|کارت به کارت|-\s*[\d,]+)/.test(text);
+  const matchedTpl = (db.smsTemplates || []).find(t => text.includes(toEnDigits(t.marker)));
+
+  const isInc = /(واریز|بستانکار|افزایش|سود|بازگشت وجه|\+\s*[\d,]{3,}|[\d,]{3,}\s*\+(?:\s|$))/.test(text);
+  const isExp = /(برداشت|بدهکار|خرید|پرداخت|کسر|انتقال وجه|کارت به کارت|-\s*[\d,]{3,}|[\d,]{3,}\s*-(?:\s|$))/.test(text);
   let type = 'expense';
   if (isInc && !isExp) type = 'income';
   else if (text.indexOf('واریز') !== -1 && (text.indexOf('برداشت') === -1 || text.indexOf('واریز') < text.indexOf('برداشت'))) type = 'income';
 
   const noBal = text.replace(/(مانده|موجودی)[^\n\r]*/g, '');
-  let amount = 0; const isToman = /تومان/.test(noBal);
-  for (let p of [/(?:مبلغ|برداشت|واریز|خرید|پرداخت|انتقال)\s*[:\-]?\s*([+-]?[\d,]{3,})/, /([+-]?[\d,]{4,})\s*(?:ریال|تومان)/, /(?:^|\s)[+-]([\d,]{4,})/]) {
-    const m = noBal.match(p); if (m && m[1]) { amount = parseInt(m[1].replace(/\D/g, ''), 10) || 0; if (amount > 0) break; }
+  let amount = 0;
+  const isToman = matchedTpl ? (matchedTpl.unit === 'toman') : /تومان/.test(noBal);
+
+  for (let p of [
+    /(?:مبلغ|برداشت|واریز|خرید|پرداخت|انتقال)\s*[:\-]?\s*([+-]?[\d,]{3,})/,
+    /([\d,]{3,})\s*[+-](?:\s|$)/,
+    /(?:^|\s)[+-]([\d,]{3,})/,
+    /([+-]?[\d,]{4,})\s*(?:ریال|تومان)/
+  ]) {
+    const m = noBal.match(p);
+    if (m && m[1]) {
+      amount = parseInt(m[1].replace(/\D/g, ''), 10) || 0;
+      if (amount > 0) break;
+    }
   }
   if (amount <= 0) return null;
   if (isToman) amount *= 10;
 
-  let fee = 0; const fm = text.match(/کارمزد\s*[:\-]?\s*([\d,]+)/);
+  let fee = 0;
+  const fm = text.match(/کارمزد\s*[:\-]?\s*([\d,]+)/);
   if (fm && fm[1] && type !== 'income') { fee = parseInt(fm[1].replace(/\D/g, ''), 10) || 0; if (isToman) fee *= 10; }
 
-  let date = todayStr(); const dm = text.match(/(140\d|0\d)\/(\d{1,2})\/(\d{1,2})/);
+  let date = todayStr();
+  const dm = text.match(/(140\d|0\d)\/(\d{1,2})\/(\d{1,2})/);
   if (dm) date = (dm[1].length === 2 ? '14' + dm[1] : dm[1]) + '/' + dm[2].padStart(2,'0') + '/' + dm[3].padStart(2,'0');
 
   const time = normTime(text) || nowTimeStr();
 
-  let fromAcc = db.accounts.length ? db.accounts[0].id : '';
-  const matched = db.accounts.find(a => {
-    const c4 = (a.card || '').replace(/\D/g, '').slice(-4), n4 = (a.num || '').replace(/\D/g, '').slice(-4);
-    if ((c4.length === 4 && text.includes(c4)) || (n4.length === 4 && text.includes(n4))) return true;
-    return a.name.split(/\s+/).some(w => w.length >= 3 && w !== 'بانک' && w !== 'حساب' && text.includes(w));
-  });
-  if (matched) fromAcc = matched.id;
+  let fromAcc = matchedTpl ? matchedTpl.accId : (db.accounts.length ? db.accounts[0].id : '');
+  if (!matchedTpl) {
+    const matched = db.accounts.find(a => {
+      const c4 = (a.card || '').replace(/\D/g, '').slice(-4), n4 = (a.num || '').replace(/\D/g, '').slice(-4);
+      if ((c4.length === 4 && text.includes(c4)) || (n4.length === 4 && text.includes(n4))) return true;
+      return a.name.split(/\s+/).some(w => w.length >= 3 && w !== 'بانک' && w !== 'حساب' && text.includes(w));
+    });
+    if (matched) fromAcc = matched.id;
+  }
 
   let cat = type === 'income' ? (db.incCats[0] || 'حقوق') : (db.expTree[0]?.name || 'خونه');
   if (type === 'expense') { const rule = db.smsRules.find(r => text.includes(r.key)); if (rule) cat = rule.cat; }
   return { type, amount, fee, date, time, fromAcc, toAcc: '', category: cat, subCategories: [], tags: [], notes: (sender ? `پیامک (${sender}): ` : '') + text.replace(/\s+/g, ' ').slice(0, 65) };
 }
+
 function parseSmsToForm(val) {
   if (!val || val.length < 10) return;
   const p = parseBankSmsCore(val, ''); if (!p) return;
