@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>EsiPay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: 'VazirmatnLocal';
+    src: url('Vazirmatn.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
   :root {
     --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
     --border: #e2e8f0; --primary: #2563eb; --primary-soft: #eff6ff;
@@ -12,23 +21,27 @@
     --danger: #e11d48; --danger-soft: #fff1f2;
     --warn: #d97706; --info: #0284c7;
     --grad: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0d9488 100%);
-    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
   }
   [data-theme="dark"] {
     --bg: #0b1120; --card: #162032; --text: #f1f5f9; --muted: #94a3b8;
     --border: #24324a; --primary: #3b82f6; --primary-soft: rgba(59,130,246,0.16);
     --success-soft: rgba(16,185,129,0.16); --danger-soft: rgba(244,63,94,0.16);
-    --shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.32);
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; font-size: 13.5px; }
+  * {
+    box-sizing: border-box;
+    font-family: 'VazirmatnLocal', 'Vazirmatn', system-ui, -apple-system, Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 86px; font-size: 13.5px; line-height: 1.6; }
 
   header {
     background: var(--grad); color: #fff; padding: 14px 16px 28px;
-    border-radius: 0 0 26px 26px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    border-radius: 0 0 26px 26px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
   }
   .hdr-top { display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
   .hdr-btns { display: flex; gap: 6px; }
 
   .btn {
@@ -37,13 +50,13 @@
     transition: transform 0.1s, opacity 0.15s;
   }
   .btn:active { transform: scale(0.96); }
-  .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 9px; }
   .btn-glass { background: rgba(255,255,255,0.18); color: #fff; backdrop-filter: blur(6px); }
-  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.26); }
   .btn-success { background: var(--success); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
-  .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: 9px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+  .btn-icon { width: 31px; height: 31px; padding: 0; border-radius: 9px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
   main { padding: 0 12px 12px; max-width: 900px; margin: -18px auto 0; position: relative; z-index: 10; }
   .section { display: none; }
@@ -60,7 +73,7 @@
   .kpi-inc::after { background: var(--success); }
   .kpi-exp::after { background: var(--danger); }
   .kpi-title { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .kpi-val { font-size: 15.5px; font-weight: 800; margin-top: 5px; white-space: nowrap; }
+  .kpi-val { font-size: 15.5px; font-weight: 800; margin-top: 4px; white-space: nowrap; }
 
   .text-success { color: var(--success); }
   .text-danger { color: var(--danger); }
@@ -78,17 +91,17 @@
     border: none; background: transparent; color: var(--muted); padding: 8px 6px;
     border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: 0.18s;
   }
-  .seg-btn.active-exp { background: var(--danger); color: #fff; box-shadow: 0 3px 10px rgba(225,29,72,0.3); }
-  .seg-btn.active-inc { background: var(--success); color: #fff; box-shadow: 0 3px 10px rgba(5,150,105,0.3); }
-  .seg-btn.active-all { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,0.3); }
+  .seg-btn.active-exp { background: var(--danger); color: #fff; box-shadow: 0 3px 10px rgba(225,29,72,0.28); }
+  .seg-btn.active-inc { background: var(--success); color: #fff; box-shadow: 0 3px 10px rgba(5,150,105,0.28); }
+  .seg-btn.active-all { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,0.28); }
 
-  .badge { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
+  .badge { padding: 2px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700; }
   .bg-success { background: var(--success-soft); color: var(--success); }
   .bg-danger { background: var(--danger-soft); color: var(--danger); }
   .bg-info { background: var(--primary-soft); color: var(--primary); }
   .sub-pill {
     display: inline-block; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-    padding: 2px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 600; margin: 2px 0 0 3px;
+    padding: 2px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 600; margin: 2px 0 0 3px;
   }
   .tag-chip { background: var(--primary-soft); color: var(--primary); padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 700; }
 
@@ -136,10 +149,10 @@
   }
   .tx-info { flex: 1; min-width: 0; }
   .tx-title { font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
-  .tx-acc { font-size: 11.5px; color: var(--text); opacity: 0.82; margin-top: 3px; font-weight: 600; }
+  .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .tx-acc { font-size: 11.5px; color: var(--text); opacity: 0.82; margin-top: 2px; font-weight: 600; }
   .tx-right { text-align: left; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .tx-amt { font-weight: 800; font-size: 14px; white-space: nowrap; padding: 3px 8px; border-radius: 8px; }
+  .tx-amt { font-weight: 800; font-size: 13.5px; white-space: nowrap; padding: 3px 9px; border-radius: 9px; }
   .tx-amt.exp-pill { background: var(--danger-soft); color: var(--danger); }
   .tx-amt.inc-pill { background: var(--success-soft); color: var(--success); }
   .tx-amt.trn-pill { background: var(--primary-soft); color: var(--primary); }
@@ -149,7 +162,12 @@
     margin-bottom: 12px; box-shadow: 0 8px 20px rgba(15,23,42,0.16);
   }
   .bank-card .kpi-val { color: #fff; font-size: 19px; margin: 10px 0 6px; }
-  .bank-card .text-muted { color: rgba(255,255,255,0.8); }
+  .bank-card .text-muted { color: rgba(255,255,255,0.82); }
+
+  .st-row {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; margin-bottom: 8px;
+  }
 
   .list-item {
     border-bottom: 1px solid var(--border); padding: 10px 0;
@@ -190,8 +208,8 @@
   }
   .modal-bg.open { display: flex; }
   .modal-box {
-    background: var(--card); border-radius: 22px 22px 0 0; width: 100%; max-width: 520px;
-    max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 -8px 30px rgba(0,0,0,0.22);
+    background: var(--card); border-radius: 22px 22px 0 0; width: 100%; max-width: 540px;
+    max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 -8px 30px rgba(0,0,0,0.22);
   }
   .toast {
     position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
@@ -441,6 +459,40 @@
   <button onclick="goTab('tools', this)"><span>🧰</span>ابزارها</button>
   <button onclick="goTab('backup', this)"><span>⚙️</span>تنظیمات</button>
 </nav>
+
+<!-- مودال گردش حساب و رفع مغایرت -->
+<div class="modal-bg" id="accStatementModal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <strong id="stAccTitle">📄 گردش حساب</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('accStatementModal')">✖</button>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom:8px;">
+      <div class="card kpi-card kpi-inc" style="margin:0;"><div class="kpi-title">واریز (بستانکار)</div><div class="kpi-val text-success" id="stAccIn">0</div></div>
+      <div class="card kpi-card kpi-exp" style="margin:0;"><div class="kpi-title">برداشت + کارمزد</div><div class="kpi-val text-danger" id="stAccOut">0</div></div>
+    </div>
+    <div class="row-between" style="margin-bottom:8px; padding:6px 10px; background:var(--primary-soft); border-radius:10px;">
+      <span class="text-muted">موجودی فعلی حساب:</span>
+      <strong class="text-primary" id="stAccCurBal">0</strong>
+    </div>
+
+    <div class="chips" id="stDateChips">
+      <button class="chip active" onclick="setStQuickRange('all', this)">همه زمان‌ها</button>
+      <button class="chip" onclick="setStQuickRange('today', this)">امروز</button>
+      <button class="chip" onclick="setStQuickRange('week', this)">این هفته</button>
+      <button class="chip" onclick="setStQuickRange('month', this)">این ماه</button>
+      <button class="chip" onclick="setStQuickRange('prevMonth', this)">ماه قبل</button>
+    </div>
+
+    <div class="filters" style="margin-bottom:10px;">
+      <input type="text" id="stFrom" placeholder="از تاریخ 1405/09/01" oninput="renderAccStatement()">
+      <input type="text" id="stTo" placeholder="تا تاریخ 1405/09/30" oninput="renderAccStatement()">
+    </div>
+
+    <div id="stAccList" style="max-height:50vh; overflow-y:auto;"></div>
+  </div>
+</div>
 
 <!-- مودال تراکنش -->
 <div class="modal-bg" id="txModal">
@@ -716,6 +768,7 @@ let selectedSubs = [];
 let tempReceiptData = '';
 let editingLoanSchedule = [];
 let returnToManageLoans = false;
+let activeStatementAccId = '';
 
 function toFaDigits(str) { return String(str || '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
 function toEnDigits(str) {
@@ -803,6 +856,9 @@ function loadDB() {
 function saveDB() {
   try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { toast('حافظه پر است!'); }
   renderAll();
+  if (document.getElementById('accStatementModal').classList.contains('open')) {
+    renderAccStatement();
+  }
 }
 
 function toast(msg) {
@@ -858,6 +914,10 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 // دکمه Back اندروید
 window.handleAndroidBack = function() {
+  if (document.getElementById('txModal').classList.contains('open')) {
+    closeModal('txModal');
+    return;
+  }
   if (document.getElementById('loanEditModal').classList.contains('open')) {
     closeLoanEditModal();
     return;
@@ -882,21 +942,26 @@ function setTxTab(tab) {
   renderTx();
 }
 
-function setQuickRange(mode, btn) {
-  document.querySelectorAll('#quickDateChips .chip').forEach(c => c.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+function calcQuickRange(mode) {
   const t = todayStr(), [y, m] = t.split('/');
-  let from = '', to = '';
-  if (mode === 'today') { from = t; to = t; }
-  else if (mode === 'week') { from = getPersianDate(-6); to = t; }
-  else if (mode === 'month') { from = `${y}/${m}/01`; to = `${y}/${m}/31`; }
-  else if (mode === 'prevMonth') {
+  if (mode === 'today') return { from: t, to: t };
+  if (mode === 'week') return { from: getPersianDate(-6), to: t };
+  if (mode === 'month') return { from: `${y}/${m}/01`, to: `${y}/${m}/31` };
+  if (mode === 'prevMonth') {
     let pm = parseInt(m, 10) - 1, py = parseInt(y, 10);
     if (pm < 1) { pm = 12; py--; }
     const pms = String(pm).padStart(2, '0');
-    from = `${py}/${pms}/01`; to = `${py}/${pms}/31`;
+    return { from: `${py}/${pms}/01`, to: `${py}/${pms}/31` };
   }
-  document.getElementById('fTxFrom').value = from; document.getElementById('fTxTo').value = to;
+  return { from: '', to: '' };
+}
+
+function setQuickRange(mode, btn) {
+  document.querySelectorAll('#quickDateChips .chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const r = calcQuickRange(mode);
+  document.getElementById('fTxFrom').value = r.from;
+  document.getElementById('fTxTo').value = r.to;
   renderTx();
 }
 
@@ -1003,7 +1068,7 @@ function saveSmsTemplate() {
   document.getElementById('tplTestOut').innerText = 'منتظر نمونه...';
   saveDB();
   renderTplList();
-  toast('الگوی بانک ذخیره شد؛ از این به بعد خودکار تشخیص داده می‌شود');
+  toast('الگوی بانک ذخیره شد');
 }
 function renderTplList() {
   const el = document.getElementById('tplList');
@@ -1028,7 +1093,7 @@ function addRule() {
 }
 function delRule(i) { db.smsRules.splice(i, 1); saveDB(); renderRulesList(); }
 
-// حساب‌ها
+// ========== حساب‌ها و گردش حساب ==========
 function calcBalance(acc) {
   let bal = Number(acc.init) || 0;
   db.transactions.forEach(t => {
@@ -1060,6 +1125,91 @@ function saveAcc() {
 }
 function delAcc(id) { if (confirm('حذف شود؟')) { db.accounts = db.accounts.filter(x => x.id !== id); saveDB(); } }
 function copyText(txt) { navigator.clipboard.writeText(txt).then(() => toast('کپی شد!')); }
+
+function openAccStatement(accId) {
+  activeStatementAccId = accId;
+  document.getElementById('stFrom').value = '';
+  document.getElementById('stTo').value = '';
+  document.querySelectorAll('#stDateChips .chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+  renderAccStatement();
+  openModal('accStatementModal');
+}
+
+function setStQuickRange(mode, btn) {
+  document.querySelectorAll('#stDateChips .chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const r = calcQuickRange(mode);
+  document.getElementById('stFrom').value = r.from;
+  document.getElementById('stTo').value = r.to;
+  renderAccStatement();
+}
+
+function renderAccStatement() {
+  const acc = db.accounts.find(a => a.id === activeStatementAccId);
+  if (!acc) return;
+  document.getElementById('stAccTitle').innerText = `📄 گردش حساب: ${acc.name}`;
+  document.getElementById('stAccCurBal').innerText = fmtMoney(calcBalance(acc));
+
+  // محاسبه مانده لحظه‌ای از قدیم به جدید برای کل تراکنش‌های این حساب
+  const related = db.transactions.filter(t => t.fromAcc === acc.id || (t.type === 'transfer' && t.toAcc === acc.id));
+  related.sort((a, b) => {
+    const da = normDate(a.date) + ' ' + (normTime(a.time) || normTime(a.notes) || '00:00');
+    const dbD = normDate(b.date) + ' ' + (normTime(b.time) || normTime(b.notes) || '00:00');
+    return da.localeCompare(dbD);
+  });
+
+  let runBal = Number(acc.init) || 0;
+  const enriched = related.map(t => {
+    const amt = Number(t.amount) || 0, fee = Number(t.fee) || 0;
+    let delta = 0, dir = 'out';
+    if (t.type === 'income' && t.fromAcc === acc.id) { delta = amt; dir = 'in'; }
+    else if (t.type === 'expense' && t.fromAcc === acc.id) { delta = -(amt + fee); dir = 'out'; }
+    else if (t.type === 'transfer') {
+      if (t.fromAcc === acc.id) { delta = -(amt + fee); dir = 'out'; }
+      else if (t.toAcc === acc.id) { delta = amt; dir = 'in'; }
+    }
+    runBal += delta;
+    return { t, delta, dir, runBal };
+  });
+
+  const fFrom = normDate(document.getElementById('stFrom').value);
+  const fTo = normDate(document.getElementById('stTo').value);
+  const filtered = enriched.filter(x => {
+    const d = normDate(x.t.date);
+    if (fFrom.length === 10 && d < fFrom) return false;
+    if (fTo.length === 10 && d > fTo) return false;
+    return true;
+  }).reverse(); // نمایش جدیدترین در بالا
+
+  let sumIn = 0, sumOut = 0;
+  filtered.forEach(x => { if (x.delta >= 0) sumIn += x.delta; else sumOut += Math.abs(x.delta); });
+  document.getElementById('stAccIn').innerText = fmtMoney(sumIn);
+  document.getElementById('stAccOut').innerText = fmtMoney(sumOut);
+
+  document.getElementById('stAccList').innerHTML = filtered.length ? filtered.map(x => {
+    const t = x.t;
+    const timeFa = getTxTimeFa(t);
+    const pillCls = x.dir === 'in' ? 'inc-pill' : 'exp-pill';
+    const sign = x.dir === 'in' ? '+' : '-';
+    return `<div class="st-row">
+      <div class="row-between">
+        <div>
+          <strong>${t.category}</strong>
+          <div class="text-muted">${fmtDateFa(t.date)}${timeFa ? ` • ${timeFa}` : ''}</div>
+        </div>
+        <div class="tx-amt ${pillCls}">${sign}${fmtMoney(Math.abs(x.delta))}</div>
+      </div>
+      <div class="row-between" style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">
+        <span class="text-muted">مانده پس از تراکنش: <strong style="color:var(--text);">${fmtMoney(x.runBal)}</strong></span>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-icon" onclick="openTxModal('${t.id}')">✏️</button>
+          <button class="btn btn-icon" onclick="delTx('${t.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div class="text-muted" style="text-align:center; padding:20px;">تراکنشی در این بازه ثبت نشده است.</div>';
+}
+
 function renderAcc() {
   let total = 0;
   document.getElementById('accList').innerHTML = db.accounts.length ? db.accounts.map(a => {
@@ -1073,9 +1223,10 @@ function renderAcc() {
       </div>
       <div class="kpi-val">${fmtMoney(bal)}</div>
       <div class="text-muted" dir="ltr" style="text-align:right; letter-spacing:1px;">${a.card || a.num || ''}</div>
-      <div style="margin-top:10px; display:flex; gap:6px;">
-        ${a.card ? `<button class="btn btn-sm btn-glass" onclick="copyText('${a.card}')">📋 کپی کارت</button>` : ''}
-        ${a.sheba ? `<button class="btn btn-sm btn-glass" onclick="copyText('${a.sheba}')">📋 کپی شبا</button>` : ''}
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-glass" onclick="openAccStatement('${a.id}')">📄 گردش حساب</button>
+        ${a.card ? `<button class="btn btn-sm btn-glass" onclick="copyText('${a.card}')">📋 کارت</button>` : ''}
+        ${a.sheba ? `<button class="btn btn-sm btn-glass" onclick="copyText('${a.sheba}')">📋 شبا</button>` : ''}
       </div>
     </div>`;
   }).join('') : '<div class="card text-muted" style="text-align:center;">هنوز حسابی ثبت نشده.</div>';
@@ -1251,7 +1402,7 @@ function renderTx() {
   }).join('') : '<div class="card text-muted" style="text-align:center; padding:24px;">تراکنشی در این تب یافت نشد.</div>';
 }
 
-// پارسر ارتقایافته (پشتیبانی از 3,801,500- و الگوهای آموزش‌داده‌شده)
+// پارسر ارتقایافته
 function parseBankSmsCore(rawText, sender) {
   const text = toEnDigits(rawText).replace(/ي/g, 'ی').replace(/ك/g, 'ک');
   const matchedTpl = (db.smsTemplates || []).find(t => text.includes(toEnDigits(t.marker)));
