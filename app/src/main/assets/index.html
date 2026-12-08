@@ -1923,7 +1923,7 @@ function renderLoans() {
           <div class="text-muted">${fmtDateFa(r.inst.date)} • <strong>${fmtMoney(r.inst.amount)}</strong></div>
         </div>
         <div style="display:flex; gap:4px; align-items:center;">
- <button class="btn btn-sm ${r.inst.paid ? 'btn-success' : 'btn-outline'}" onclick="toggleInstPaid('${r.loan.id}', ${r.idx})">${r.inst.paid ? 'پرداخت شد' : 'پرداخت'}</button>
+          <button class="btn btn-sm ${r.inst.paid ? 'btn-success' : 'btn-outline'}" onclick="toggleInstPaid('${r.loan.id}', ${r.idx})">${r.inst.paid ? 'پرداخت شد' : 'پرداخت'}</button>
           <button class="btn btn-icon" onclick="openEditLoan('${r.loan.id}', false)">${SVG_EDIT}</button>
         </div>
       </div>
