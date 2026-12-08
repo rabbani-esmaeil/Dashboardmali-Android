@@ -27,6 +27,8 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import java.io.File
 import java.io.FileOutputStream
 
@@ -36,6 +38,23 @@ class MainActivity : AppCompatActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val FILE_CHOOSER_REQ = 202
     private var isUnlocked = false
+
+    private fun getEncryptedPrefs(context: Context): android.content.SharedPreferences {
+        return try {
+            val masterKey = MasterKey.Builder(context)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build()
+            EncryptedSharedPreferences.create(
+                context,
+                "esipay_secure_prefs",
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        } catch (e: Exception) {
+            context.getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,7 +99,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val prefs = getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
+        val prefs = getEncryptedPrefs(this)
         if (prefs.getBoolean("bio_lock", false)) {
             showBiometricPrompt()
         } else {
@@ -181,14 +200,12 @@ class MainActivity : AppCompatActivity() {
         
         @JavascriptInterface
         fun setBioLock(enabled: Boolean) {
-            ctx.getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
-                .edit().putBoolean("bio_lock", enabled).apply()
+            getEncryptedPrefs(ctx).edit().putBoolean("bio_lock", enabled).apply()
         }
 
         @JavascriptInterface
         fun getBioLock(): Boolean {
-            return ctx.getSharedPreferences("esipay_prefs", Context.MODE_PRIVATE)
-                .getBoolean("bio_lock", false)
+            return getEncryptedPrefs(ctx).getBoolean("bio_lock", false)
         }
 
         @JavascriptInterface

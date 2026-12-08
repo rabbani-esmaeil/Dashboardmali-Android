@@ -45,7 +45,10 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun looksLikeBankSms(text: String): Boolean {
-        val keywords = listOf("واریز", "برداشت", "مانده", "موجودی", "خرید", "کارت", "شبا", "حساب", "ریال", "تومان")
+        val keywords = listOf(
+            "واریز", "برداشت", "مانده", "موجودی", "خرید", "کارت", "شبا", "حساب", "ریال", "تومان",
+            "انتقال", "پایا", "ساتنا", "کارمزد", "تراکنش", "شارژ", "قبض", "درگاه", "پوز"
+        )
         return keywords.any { text.contains(it) }
     }
 }
