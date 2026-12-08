@@ -204,9 +204,7 @@
   .cat-acc-hdr .hdr-left { display: flex; align-items: center; gap: 8px; }
   .cat-acc-hdr .acc-arrow { transition: transform 0.2s; color: var(--muted); font-size: 11px; }
   .cat-acc-item.expanded .acc-arrow { transform: rotate(180deg); color: var(--primary); }
-  .cat-acc-body {
-    display: none; padding: 2px 14px 8px 6px;
-  }
+  .cat-acc-body { display: none; padding: 2px 14px 8px 6px; }
   .cat-acc-item.expanded .cat-acc-body { display: block; animation: secIn 0.16s ease; }
   .cat-chk-row {
     display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px;
@@ -789,11 +787,7 @@
 
     <div id="rulesPaneTpl">
       <label>نمونه پیامک بانک را اینجا بچسبانید:</label>
-      <textarea id="tplSample" rows="3" placeholder="مثلاً:
-300370005978464001
-3,801,500-
-1405/9/16-8:22
-مانده:201,502,736" oninput="analyzeSampleForTemplate(this.value)"></textarea>
+      <textarea id="tplSample" rows="3" placeholder="مثلاً:&#10;300370005978464001&#10;3,801,500-&#10;1405/9/16-8:22&#10;مانده:201,502,736" oninput="analyzeSampleForTemplate(this.value)"></textarea>
       <div class="filters">
         <div>
           <label>شناسه یکتای بانک:</label>
@@ -985,7 +979,7 @@ let unit = localStorage.getItem('hb_unit') || 'toman';
 let privacyMode = localStorage.getItem('hb_priv') === '1';
 let activeTxTab = 'expense';
 let catMgrTab = 'expense';
-let selectedCatItems = []; // [{ cat: 'خونه', sub: 'اینترنت' }]
+let selectedCatItems = [];
 let expandedAccCats = {};
 let activePendingSmsIndex = -1;
 let tempReceiptData = '';
@@ -1004,13 +998,146 @@ function normDate(str) {
   const gmt = clean.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(14\d{2})\b/i);
   if (gmt) {
     const mm = EN_MONTHS[gmt[1].charAt(0).toUpperCase() + gmt[1].slice(1,3).toLowerCase()] || '01';
-    return `${gmt[3]}/${mm}/${gmt[2].padStart(2,'0')}`; } const m = clean.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/); return m ? `${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}` : clean;
+    return `${gmt[3]}/${mm}/${gmt[2].padStart(2,'0')}`;
+  }
+  const m = clean.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  return m ? `${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}` : clean;
 }
 function fmtDateFa(str) {
   const d = normDate(str);
   const m = d.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
   if (!m) return toFaDigits(d);
-  return `${toFaDigits(parseInt(m[3], 10))}${FA_MONTHS[parseInt(m[2], 10)] || m[2]} ${toFaDigits(m[1])}`; } function nowTimeStr() { const n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); } function normTime(str) { const m = toEnDigits(str).match(/(\d{1,2}):(\d{2})/); if (!m) return ''; const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10); if (hh > 23 \vert{}\vert{} mm > 59) return ''; return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); } function getTxTimeFa(t) { const raw = normTime(t.time) \vert{}\vert{} normTime(t.notes); return raw ? toFaDigits(raw) : ''; }  function getCatIcon(cat, type) { if (type === 'income') return { icon: '💰', bg: 'var(--success-soft)' }; if (type === 'transfer') return { icon: '🔄', bg: 'var(--primary-soft)' }; const c = String(cat \vert{}\vert{} ''); if (c.includes('خونه') \vert{}\vert{} c.includes('مسکن')) return { icon: '🏠', bg: 'rgba(244,63,94,0.14)' }; if (c.includes('ماشین') \vert{}\vert{} c.includes('خودرو')) return { icon: '🚗', bg: 'rgba(14,165,233,0.14)' }; if (c.includes('غذای بیرون')) return { icon: '☕', bg: 'rgba(245,158,11,0.14)' }; if (c.includes('لباس') \vert{}\vert{} c.includes('پوشاک')) return { icon: '👕', bg: 'rgba(168,85,247,0.14)' }; if (c.includes('بدهی') \vert{}\vert{} c.includes('قسط')) return { icon: '📅', bg: 'rgba(245,158,11,0.14)' }; if (c.includes('مواد غذایی') \vert{}\vert{} c.includes('خوراک')) return { icon: '🛒', bg: 'rgba(16,185,129,0.14)' }; if (c.includes('بهداشتی')) return { icon: '🧴', bg: 'rgba(20,184,166,0.14)' }; if (c.includes('قرض')) return { icon: '🤝', bg: 'rgba(139,92,246,0.14)' }; if (c.includes('رفت')) return { icon: '🚕', bg: 'rgba(234,179,8,0.14)' }; if (c.includes('اقامت')) return { icon: '🏨', bg: 'rgba(16,185,129,0.14)' }; return { icon: '💸', bg: 'var(--danger-soft)' }; }  function loadDB() { try { const raw = localStorage.getItem(DB_KEY); if (raw) { const p = JSON.parse(raw); if (!Array.isArray(p.expTree) \vert{}\vert{} !p.expTree.length) p.expTree = JSON.parse(JSON.stringify(DEFAULT_EXP_TREE)); if (!Array.isArray(p.incCats) \vert{}\vert{} !p.incCats.length) p.incCats = [...DEFAULT_INC_CATS]; if (!Array.isArray(p.smsRules)) p.smsRules = [...DEFAULT_RULES]; if (!Array.isArray(p.smsTemplates)) p.smsTemplates = []; if (!Array.isArray(p.pendingSms)) p.pendingSms = []; if (!Array.isArray(p.recurring)) p.recurring = []; if (!Array.isArray(p.splits)) p.splits = []; return p; } } catch (e) {} return { accounts: [], transactions: [], loans: [], checks: [], people: [], expTree: JSON.parse(JSON.stringify(DEFAULT_EXP_TREE)), incCats: [...DEFAULT_INC_CATS], smsRules: [...DEFAULT_RULES], smsTemplates: [], pendingSms: [], recurring: [], splits: [] }; }  function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { toast('حافظه پر است!'); } renderAll(); if (document.getElementById('accStatementModal').classList.contains('open')) renderAccStatement(); }  function toast(msg) { const el = document.getElementById('toast'); el.innerText = msg; el.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 2600); }  function fmtMoney(rial) { if (privacyMode) return '••••••'; const n = Number(rial) \vert{}\vert{} 0; const val = unit === 'toman' ? Math.round(n / 10) : n; return toFaDigits(val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + (unit === 'toman' ? ' تومان' : ' ریال'); }  function animateMoney(elId, targetRial) { const el = document.getElementById(elId); if (!el) return; if (privacyMode) { el.innerText = '••••••'; return; } const start = Number(el.dataset.val) \vert{}\vert{} 0; const end = Number(targetRial) \vert{}\vert{} 0; el.dataset.val = end; if (start === end) { el.innerText = fmtMoney(end); return; } const t0 = performance.now(), dur = 420; function step(now) { const p = Math.min(1, (now - t0) / dur); const ease = 1 - Math.pow(1 - p, 3); el.innerText = fmtMoney(Math.round(start + (end - start) * ease)); if (p < 1) requestAnimationFrame(step); } requestAnimationFrame(step); }  function setGauge(pathId, pctId, pct) { const clamped = Math.min(100, Math.max(0, Math.round(pct))); const path = document.getElementById(pathId), txt = document.getElementById(pctId); if (txt) txt.innerText = toFaDigits(clamped) + '٪'; if (path) path.style.strokeDashoffset = 220 - (220 * clamped / 100); }  function getPersianDate(offsetDays = 0) { const d = new Date(Date.now() + offsetDays * 86400000); try { return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(d)); } catch (e) { return '1405/09/17'; } } function todayStr() { return getPersianDate(0); }  function toggleFilters() { document.getElementById('filterDrawer').classList.toggle('open'); } function togglePrivacy() { privacyMode = !privacyMode; localStorage.setItem('hb_priv', privacyMode ? '1' : '0'); document.getElementById('privBtn').innerHTML = privacyMode ? SVG_EYE_OFF : SVG_EYE; renderAll(); } function toggleUnit() { unit = unit === 'toman' ? 'rial' : 'toman'; localStorage.setItem('hb_unit', unit); document.getElementById('unitBtn').innerText = unit === 'toman' ? 'تومان' : 'ریال'; renderAll(); } function toggleTheme() { const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', next); localStorage.setItem('hb_theme', next); document.getElementById('themeBtn').innerHTML = next === 'dark' ? SVG_SUN : SVG_MOON; } function goTab(name, btn, idx = 0) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById('sec-' + name).classList.add('active'); document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); const pill = document.getElementById('navPill'); if (pill) pill.style.transform = `translateX(${-idx * 100}%)`;
+  return `${toFaDigits(parseInt(m[3], 10))} ${FA_MONTHS[parseInt(m[2], 10)] || m[2]} ${toFaDigits(m[1])}`;
+}
+function nowTimeStr() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+}
+function normTime(str) {
+  const m = toEnDigits(str).match(/(\d{1,2}):(\d{2})/);
+  if (!m) return '';
+  const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if (hh > 23 || mm > 59) return '';
+  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+function getTxTimeFa(t) {
+  const raw = normTime(t.time) || normTime(t.notes);
+  return raw ? toFaDigits(raw) : '';
+}
+
+function getCatIcon(cat, type) {
+  if (type === 'income') return { icon: '💰', bg: 'var(--success-soft)' };
+  if (type === 'transfer') return { icon: '🔄', bg: 'var(--primary-soft)' };
+  const c = String(cat || '');
+  if (c.includes('خونه') || c.includes('مسکن')) return { icon: '🏠', bg: 'rgba(244,63,94,0.14)' };
+  if (c.includes('ماشین') || c.includes('خودرو')) return { icon: '🚗', bg: 'rgba(14,165,233,0.14)' };
+  if (c.includes('غذای بیرون')) return { icon: '☕', bg: 'rgba(245,158,11,0.14)' };
+  if (c.includes('لباس') || c.includes('پوشاک')) return { icon: '👕', bg: 'rgba(168,85,247,0.14)' };
+  if (c.includes('بدهی') || c.includes('قسط')) return { icon: '📅', bg: 'rgba(245,158,11,0.14)' };
+  if (c.includes('مواد غذایی') || c.includes('خوراک')) return { icon: '🛒', bg: 'rgba(16,185,129,0.14)' };
+  if (c.includes('بهداشتی')) return { icon: '🧴', bg: 'rgba(20,184,166,0.14)' };
+  if (c.includes('قرض')) return { icon: '🤝', bg: 'rgba(139,92,246,0.14)' };
+  if (c.includes('رفت')) return { icon: '🚕', bg: 'rgba(234,179,8,0.14)' };
+  if (c.includes('اقامت')) return { icon: '🏨', bg: 'rgba(16,185,129,0.14)' };
+  return { icon: '💸', bg: 'var(--danger-soft)' };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (!Array.isArray(p.expTree) || !p.expTree.length) p.expTree = JSON.parse(JSON.stringify(DEFAULT_EXP_TREE));
+      if (!Array.isArray(p.incCats) || !p.incCats.length) p.incCats = [...DEFAULT_INC_CATS];
+      if (!Array.isArray(p.smsRules)) p.smsRules = [...DEFAULT_RULES];
+      if (!Array.isArray(p.smsTemplates)) p.smsTemplates = [];
+      if (!Array.isArray(p.pendingSms)) p.pendingSms = [];
+      if (!Array.isArray(p.recurring)) p.recurring = [];
+      if (!Array.isArray(p.splits)) p.splits = [];
+      return p;
+    }
+  } catch (e) {}
+  return {
+    accounts: [], transactions: [], loans: [], checks: [], people: [],
+    expTree: JSON.parse(JSON.stringify(DEFAULT_EXP_TREE)),
+    incCats: [...DEFAULT_INC_CATS],
+    smsRules: [...DEFAULT_RULES], smsTemplates: [], pendingSms: [], recurring: [], splits: []
+  };
+}
+
+function saveDB() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { toast('حافظه پر است!'); }
+  renderAll();
+  if (document.getElementById('accStatementModal').classList.contains('open')) renderAccStatement();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.innerText = msg; el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.style.display = 'none', 2600);
+}
+
+function fmtMoney(rial) {
+  if (privacyMode) return '••••••';
+  const n = Number(rial) || 0;
+  const val = unit === 'toman' ? Math.round(n / 10) : n;
+  return toFaDigits(val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + (unit === 'toman' ? ' تومان' : ' ریال');
+}
+
+function animateMoney(elId, targetRial) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (privacyMode) { el.innerText = '••••••'; return; }
+  const start = Number(el.dataset.val) || 0;
+  const end = Number(targetRial) || 0;
+  el.dataset.val = end;
+  if (start === end) { el.innerText = fmtMoney(end); return; }
+  const t0 = performance.now(), dur = 420;
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.innerText = fmtMoney(Math.round(start + (end - start) * ease));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function setGauge(pathId, pctId, pct) {
+  const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+  const path = document.getElementById(pathId), txt = document.getElementById(pctId);
+  if (txt) txt.innerText = toFaDigits(clamped) + '٪';
+  if (path) path.style.strokeDashoffset = 220 - (220 * clamped / 100);
+}
+
+function getPersianDate(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  try { return normDate(new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' }).format(d)); }
+  catch (e) { return '1405/09/17'; }
+}
+function todayStr() { return getPersianDate(0); }
+
+function toggleFilters() { document.getElementById('filterDrawer').classList.toggle('open'); }
+function togglePrivacy() {
+  privacyMode = !privacyMode; localStorage.setItem('hb_priv', privacyMode ? '1' : '0');
+  document.getElementById('privBtn').innerHTML = privacyMode ? SVG_EYE_OFF : SVG_EYE; renderAll();
+}
+function toggleUnit() {
+  unit = unit === 'toman' ? 'rial' : 'toman'; localStorage.setItem('hb_unit', unit);
+  document.getElementById('unitBtn').innerText = unit === 'toman' ? 'تومان' : 'ریال'; renderAll();
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); localStorage.setItem('hb_theme', next);
+  document.getElementById('themeBtn').innerHTML = next === 'dark' ? SVG_SUN : SVG_MOON;
+}
+function goTab(name, btn, idx = 0) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const pill = document.getElementById('navPill');
+  if (pill) pill.style.transform = `translateX(${-idx * 100}%)`;
   renderAll();
 }
 function goSub(name, btn) {
@@ -1106,7 +1233,6 @@ function renderCatDropdown() {
   }
   wrap.style.display = 'block';
 
-  // آپدیت متن کادر کشویی
   if (!selectedCatItems.length) {
     label.className = 'text-muted';
     label.innerText = 'انتخاب دسته‌بندی...';
@@ -1121,7 +1247,6 @@ function renderCatDropdown() {
     label.innerText = summary;
   }
 
-  // ساخت لیست آبشاری چک‌باکسی
   if (tp === 'income') {
     panel.innerHTML = db.incCats.map(c => {
       const chk = isCatSelected(c, '');
@@ -1142,7 +1267,7 @@ function renderCatDropdown() {
         return `<div class="cat-acc-item">
           <label class="cat-chk-row" style="padding:9px 8px; font-weight:700;">
             <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleCatItem('${escJs(c.name)}','')">
-            <span>${ic}${c.name}</span>
+            <span>${ic} ${c.name}</span>
           </label>
         </div>`;
       }
@@ -1151,7 +1276,8 @@ function renderCatDropdown() {
       return `<div class="cat-acc-item ${isExp ? 'expanded' : ''}">
         <div class="cat-acc-hdr" onclick="toggleAccGroup('${escJs(c.name)}')">
           <div class="hdr-left">
-            <span>${ic} ${c.name}</span>${countInCat ? `<span class="badge bg-info">${toFaDigits(countInCat)}</span>` : ''}
+            <span>${ic} ${c.name}</span>
+            ${countInCat ? `<span class="badge bg-info">${toFaDigits(countInCat)}</span>` : ''}
           </div>
           <span class="acc-arrow">▼</span>
         </div>
@@ -1195,7 +1321,7 @@ function renderCatList() {
     el.innerHTML = db.expTree.map((c, i) => `
       <div class="card" style="padding:10px; margin-bottom:8px;">
         <div class="row-between">
-          <strong>${getCatIcon(c.name,'expense').icon}${c.name}</strong>
+          <strong>${getCatIcon(c.name,'expense').icon} ${c.name}</strong>
           <div style="display:flex;gap:4px;">
             <button class="btn btn-sm btn-outline" onclick="addSubCat(${i})">➕ زیرمجموعه</button>
             <button class="btn btn-icon" onclick="editExpCat(${i})">${SVG_EDIT}</button>
@@ -1255,7 +1381,7 @@ function analyzeSampleForTemplate(val) {
   const p = parseBankSmsCore(val, '');
   const out = document.getElementById('tplTestOut');
   out.innerHTML = p
-    ? `<span class="text-success">✅ ${p.type==='income'?'واریز':'برداشت'} ${fmtMoney(p.amount)} | ${p.date}${p.time}</span>`
+    ? `<span class="text-success">✅ ${p.type==='income'?'واریز':'برداشت'} ${fmtMoney(p.amount)} | ${p.date} ${p.time}</span>`
     : '<span class="text-danger">مبلغ تشخیص داده نشد</span>';
 }
 function saveSmsTemplate() {
@@ -1459,7 +1585,6 @@ window.openTxModal = function(id) {
   document.getElementById('txType').value = t.type || (activeTxTab === 'income' ? 'income' : 'expense');
   onTxTypeChange();
 
-  // بازیابی انتخاب‌های دسته‌بندی هنگام ویرایش
   if (id) {
     if (Array.isArray(t.catItems) && t.catItems.length) {
       selectedCatItems = JSON.parse(JSON.stringify(t.catItems));
@@ -1485,7 +1610,6 @@ window.openTxModal = function(id) {
   openModal('txModal');
 };
 
-// باز کردن پیامک جدید در فرم (بانک، مبلغ، تاریخ، ساعت پر ولی دسته‌بندی خالی)
 function openPendingSmsInModal(idx) {
   const p = db.pendingSms[idx];
   if (!p) return;
@@ -1498,7 +1622,7 @@ function openPendingSmsInModal(idx) {
   document.getElementById('txId').value = '';
   document.getElementById('txSmsBox').value = '';
   document.getElementById('txType').value = p.type || 'expense';
-  onTxTypeChange(); // دسته‌بندی را خالی می‌گذارد
+  onTxTypeChange();
 
   document.getElementById('txAmt').value = p.amount || '';
   document.getElementById('txFee').value = p.fee || 0;
@@ -1608,7 +1732,7 @@ function renderTx() {
 
   document.getElementById('txList').innerHTML = list.length ? list.map((t, idx) => {
     const av = getCatIcon(t.category, t.type);
-    const accTxt = t.type === 'transfer' ? `${getAccName(t.fromAcc)} ⬅${getAccName(t.toAcc)}` : getAccName(t.fromAcc);
+    const accTxt = t.type === 'transfer' ? `${getAccName(t.fromAcc)} ⬅ ${getAccName(t.toAcc)}` : getAccName(t.fromAcc);
     const pillCls = t.type === 'income' ? 'inc-pill' : (t.type === 'expense' ? 'exp-pill' : 'trn-pill');
     const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '');
     const subsHtml = (t.subCategories||[]).map(s => `<span class="sub-pill">${s}</span>`).join('');
@@ -1619,13 +1743,15 @@ function renderTx() {
       <div class="tx-left">
         <div class="tx-avatar" style="background:${av.bg};">${av.icon}</div>
         <div class="tx-info">
-          <div class="tx-title">${t.category} ${tagsHtml}</div>${subsHtml ? `<div style="margin-top:3px;">${subsHtml}</div>` : ''}
+          <div class="tx-title">${t.category} ${tagsHtml}</div>
+          ${subsHtml ? `<div style="margin-top:3px;">${subsHtml}</div>` : ''}
           <div class="tx-meta">${fmtDateFa(t.date)}${timeFa ? ` • ${timeFa}` : ''}</div>
-          <div class="tx-acc">${SVG_BANK}${accTxt}</div>
+          <div class="tx-acc">${SVG_BANK} ${accTxt}</div>
         </div>
       </div>
       <div class="tx-right">
-        <div class="tx-amt ${pillCls}">${sign}${fmtMoney(t.amount)}</div>${t.fee > 0 ? `<div class="text-muted">کارمزد: ${fmtMoney(t.fee)}</div>` : ''}
+        <div class="tx-amt ${pillCls}">${sign}${fmtMoney(t.amount)}</div>
+        ${t.fee > 0 ? `<div class="text-muted">کارمزد: ${fmtMoney(t.fee)}</div>` : ''}
         <div style="display:flex; gap:4px;">
           ${t.receipt ? `<button class="btn btn-icon" onclick="showReceipt('${t.id}')">📷</button>` : ''}
           <button class="btn btn-icon" onclick="openTxModal('${t.id}')">${SVG_EDIT}</button>
@@ -1719,7 +1845,13 @@ function renderPendingSms() {
     <div class="row-between">
       <strong style="color:var(--warn);">${toFaDigits(db.pendingSms.length)} پیامک جدید (برای بررسی و ثبت کلیک کنید)</strong>
     </div>
-    ${db.pendingSms.map((p, i) => ` <div class="pending-item" onclick="openPendingSmsInModal(${i})"> <div> <strong class="${p.type==='income'?'text-success':(p.type==='expense'?'text-danger':'text-primary')}"> ${p.type==='transfer'?'انتقال':(p.type==='income'?'واریز':'برداشت')} ${fmtMoney(p.amount)} </strong> <div class="text-muted">${fmtDateFa(p.date)}${p.time ? ` • ${toFaDigits(p.time)}` : ''} • ${getAccName(p.fromAcc)}</div>
+    ${db.pendingSms.map((p, i) => `
+      <div class="pending-item" onclick="openPendingSmsInModal(${i})">
+        <div>
+          <strong class="${p.type==='income'?'text-success':(p.type==='expense'?'text-danger':'text-primary')}">
+            ${p.type==='transfer'?'انتقال':(p.type==='income'?'واریز':'برداشت')} ${fmtMoney(p.amount)}
+          </strong>
+          <div class="text-muted">${fmtDateFa(p.date)}${p.time ? ` • ${toFaDigits(p.time)}` : ''} • ${getAccName(p.fromAcc)}</div>
         </div>
         <span class="badge bg-info">بررسی ⬅</span>
       </div>`).join('')}
@@ -1753,7 +1885,7 @@ function renderStats() {
 
   const ratio = monthInc > 0 ? Math.min(100, (monthExp / monthInc) * 100) : (monthExp > 0 ? 100 : 0);
   setGauge('stGaugePath', 'stGaugePct', ratio);
-  document.getElementById('stGaugeDetail').innerText = `هزینه ماه: ${fmtMoney(monthExp)} \vert{} درآمد ماه: ${fmtMoney(monthInc)}`;
+  document.getElementById('stGaugeDetail').innerText = `هزینه ماه: ${fmtMoney(monthExp)} | درآمد ماه: ${fmtMoney(monthInc)}`;
 
   const cats = Object.entries(catMap).sort((a,b) => b[1] - a[1]);
   const totalCatExp = cats.reduce((s, x) => s + x[1], 0) || 1;
@@ -1762,17 +1894,17 @@ function renderStats() {
     const pct = Math.round((v / totalCatExp) * 100);
     return `<div class="bar-row">
       <div class="row-between"><span>${k} (${toFaDigits(pct)}٪)</span><strong>${fmtMoney(v)}</strong></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}\%; background:${CHART_COLORS[idx % CHART_COLORS.length]};"></div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${CHART_COLORS[idx % CHART_COLORS.length]};"></div></div>
     </div>`;
   }).join('') : '<div class="text-muted">داده‌ای برای نمودار نیست.</div>';
 
-  document.getElementById('calMonthLabel').innerText = `${FA_MONTHS[parseInt(m,10)]}${toFaDigits(y)}`;
+  document.getElementById('calMonthLabel').innerText = `${FA_MONTHS[parseInt(m,10)]} ${toFaDigits(y)}`;
   let calHtml = '';
   for (let day = 1; day <= 31; day++) {
     const info = dayMap[day] || { inc: 0, exp: 0 };
     const hasLoan = db.loans.some(l => l.day === day && l.paid < l.total);
     calHtml += `<div class="cal-cell" style="${day===dayNum?'border-color:var(--primary);background:var(--primary-soft);':''}">
-      <div class="dnum">${toFaDigits(day)}${hasLoan ? '•' : ''}</div>
+      <div class="dnum">${toFaDigits(day)} ${hasLoan ? '•' : ''}</div>
       <div style="font-size:9.5px;">
         ${info.inc ? `<div class="text-success">+${privacyMode?'*':toFaDigits(Math.round(info.inc/(unit==='toman'?10000:1000)))}k</div>` : ''}
         ${info.exp ? `<div class="text-danger">-${privacyMode?'*':toFaDigits(Math.round(info.exp/(unit==='toman'?10000:1000)))}k</div>` : ''}
@@ -1783,7 +1915,19 @@ function renderStats() {
 
   const tags = Object.entries(tagMap).sort((a,b) => b[1] - a[1]);
   document.getElementById('tagSummaryWrap').innerHTML = tags.length ? tags.map(([k, v]) => `
-    <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">تگی ثبت نشده است.</div>'; }  // مدیریت پیشرفته وام‌ها و اقساط function ensureLoanSchedule(l) { if (Array.isArray(l.schedule) && l.schedule.length) return l.schedule; const sch = []; const t = todayStr().split('/'); let y = parseInt(t[0], 10) \vert{}\vert{} 1405, m = parseInt(t[1], 10) \vert{}\vert{} 1; const d = String(l.day \vert{}\vert{} 1).padStart(2, '0'); const total = Number(l.total) \vert{}\vert{} 1, paid = Number(l.paid) \vert{}\vert{} 0; for (let i = 1; i <= total; i++) { sch.push({ num: i, date: `${y}/${String(m).padStart(2,'0')}/${d}`, amount: Number(l.amount) || 0, paid: i <= paid });
+    <div class="list-item"><span class="tag-chip">${k}</span><strong>${fmtMoney(v)}</strong></div>`).join('') : '<div class="text-muted">تگی ثبت نشده است.</div>';
+}
+
+// مدیریت پیشرفته وام‌ها و اقساط
+function ensureLoanSchedule(l) {
+  if (Array.isArray(l.schedule) && l.schedule.length) return l.schedule;
+  const sch = [];
+  const t = todayStr().split('/');
+  let y = parseInt(t[0], 10) || 1405, m = parseInt(t[1], 10) || 1;
+  const d = String(l.day || 1).padStart(2, '0');
+  const total = Number(l.total) || 1, paid = Number(l.paid) || 0;
+  for (let i = 1; i <= total; i++) {
+    sch.push({ num: i, date: `${y}/${String(m).padStart(2,'0')}/${d}`, amount: Number(l.amount) || 0, paid: i <= paid });
     m++; if (m > 12) { m = 1; y++; }
   }
   l.schedule = sch; return sch;
@@ -1853,7 +1997,12 @@ function applyBulkLoanSettings(silent = false) {
     let [y, m] = normDate(lastDate).split('/').map(Number);
     while (unpaidList.length < targetRem) {
       m++; if (m > 12) { m = 1; y++; }
-      unpaidList.push({ num: 0, date: `${y}/${String(m).padStart(2,'0')}/${String(newDay).padStart(2,'0')}`, amount: baseAmt, paid: false }); } } unpaidList.forEach(inst => { const [y, m] = normDate(inst.date).split('/'); inst.date = `${y}/${m}/${String(newDay).padStart(2,'0')}`;
+      unpaidList.push({ num: 0, date: `${y}/${String(m).padStart(2,'0')}/${String(newDay).padStart(2,'0')}`, amount: baseAmt, paid: false });
+    }
+  }
+  unpaidList.forEach(inst => {
+    const [y, m] = normDate(inst.date).split('/');
+    inst.date = `${y}/${m}/${String(newDay).padStart(2,'0')}`;
     if (baseAmt > 0) inst.amount = baseAmt;
   });
   editingLoanSchedule = [...paidList, ...unpaidList].map((x, idx) => ({ ...x, num: idx + 1 }));
@@ -1884,7 +2033,7 @@ function toggleInstPaid(loanId, instIdx) {
       id: 'TX' + Date.now(), type: 'expense', category: 'پرداخت بدهی', subCategories: ['پرداخت قسط'],
       catItems: [{ cat: 'پرداخت بدهی', sub: 'پرداخت قسط' }],
       amount: inst.amount, fee: 0, fromAcc: db.accounts[0].id, toAcc: '',
-      date: todayStr(), time: nowTimeStr(), tags: ['#قسط'], notes: `قسط ${inst.num} -${l.name}`
+      date: todayStr(), time: nowTimeStr(), tags: ['#قسط'], notes: `قسط ${inst.num} - ${l.name}`
     });
   }
   saveDB();
@@ -1908,7 +2057,18 @@ function renderLoans() {
       if (fs === 'paid' && !inst.paid) return;
       if (fs === 'unpaid' && inst.paid) return;
       if (inst.paid) paidSum += inst.amount; else unpaidSum += inst.amount;
-      const key = fm === 'all' ? (FA_MONTHS[parseInt(im, 10)] || im) : `روز ${toFaDigits(parseInt(iday, 10))}`; chartMap[key] = (chartMap[key] \vert{}\vert{} 0) + inst.amount; filteredRows.push({ loan: l, inst, idx }); }); });  animateMoney('kpiLoanRem', unpaidSum); animateMoney('kpiLoanPaid', paidSum); const tot = paidSum + unpaidSum; setGauge('loanGaugePath', 'loanGaugePct', tot > 0 ? (paidSum / tot) * 100 : 0);  document.getElementById('loanChartTitle').innerText = fm === 'all' ? 'بار مالی ماهانه اقساط' : `بار مالی روزانه (${FA_MONTHS[parseInt(fm,10)]})`;
+      const key = fm === 'all' ? (FA_MONTHS[parseInt(im, 10)] || im) : `روز ${toFaDigits(parseInt(iday, 10))}`;
+      chartMap[key] = (chartMap[key] || 0) + inst.amount;
+      filteredRows.push({ loan: l, inst, idx });
+    });
+  });
+
+  animateMoney('kpiLoanRem', unpaidSum);
+  animateMoney('kpiLoanPaid', paidSum);
+  const tot = paidSum + unpaidSum;
+  setGauge('loanGaugePath', 'loanGaugePct', tot > 0 ? (paidSum / tot) * 100 : 0);
+
+  document.getElementById('loanChartTitle').innerText = fm === 'all' ? 'بار مالی ماهانه اقساط' : `بار مالی روزانه (${FA_MONTHS[parseInt(fm,10)]})`;
   const entries = Object.entries(chartMap), maxVal = Math.max(1, ...entries.map(e => e[1]));
   document.getElementById('loanChartWrap').innerHTML = entries.length ? entries.map(([k, v]) => `
     <div class="bar-row"><div class="row-between"><span>${k}</span><strong>${fmtMoney(v)}</strong></div>
